@@ -8,4 +8,10 @@
 # ************************************************************************************************
 App:
   Properties:
+    Formulas: |-
+      // AB#590ca33f, ST-002 criteria 1 and 2: the Employees list (CTT_Employees) is the only
+      // source for employee, supervisor and Travel Authorizing Official information.
+      // Columns: DisplayName, Email, Division, Branch, SupervisorEmail, TaoEmail, RoleName, IsActive.
+      // Read people through this name only, so the source can change to NED later.
+      EmployeeDirectory = CTT_Employees;
     Theme: =PowerAppsTheme
