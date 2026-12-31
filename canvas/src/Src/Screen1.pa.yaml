@@ -63,6 +63,60 @@ Screens:
                   RadiusBottomRight: =8
                   RadiusTopLeft: =8
                   RadiusTopRight: =8
+                Children:
+                  - PostedToItasHeaderText:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Approved PSC-36s not yet posted to ITAS"
+                        Text: |-
+                          ="Approved PSC-36s not yet posted to ITAS"
+                        Width: |-
+                          =Parent.Width
+                  - PostedToItasGallery:
+                      Control: Gallery
+                      Variant: Vertical
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Approved PSC-36s not yet posted to ITAS"
+                        AlignInContainer: |-
+                          =AlignInContainer.Stretch
+                        Height: |-
+                          =320
+                        Items: |-
+                          =Filter(CTT_PSC36, Status = "Approved", PostedToItasDate = Blank())
+                        TemplateSize: |-
+                          =48
+                      Children:
+                        - PostedToItasRowText:
+                            Control: ModernText
+                            Properties:
+                              AccessibleLabel: |-
+                                =ThisItem.PSC36Number & " " & ThisItem.EmployeeName
+                              Text: |-
+                                =ThisItem.PSC36Number & " - " & ThisItem.EmployeeName
+                              Width: |-
+                                =Parent.TemplateWidth - 270
+                        - MarkPostedToItasButton:
+                            Control: ModernButton
+                            Properties:
+                              AccessibleLabel: |-
+                                ="Mark as posted to ITAS " & ThisItem.PSC36Number
+                              Appearance: |-
+                                =ButtonAppearance.Primary
+                              OnSelect: |-
+                                =If(
+                                    IsTimekeeper && ThisItem.Status = "Approved" && IsBlank(ThisItem.PostedToItasDate),
+                                    Patch(CTT_PSC36, ThisItem, {PostedToItasDate: Now(), PostedToItasBy: User().FullName});
+                                    If(IsEmpty(Errors(CTT_PSC36)), Notify("Marked as posted to ITAS.", NotificationType.Success), Notify("Not saved. Try again.", NotificationType.Error)),
+                                    Notify("Only a Timekeeper can mark an approved PSC-36 as posted to ITAS.", NotificationType.Error)
+                                )
+                              Text: |-
+                                ="Mark as posted to ITAS"
+                              Width: |-
+                                =Max(96, 40 + 9 * Len(Self.Text))
+                              X: |-
+                                =Parent.TemplateWidth - Self.Width - 8
             - FooterContainer1:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
