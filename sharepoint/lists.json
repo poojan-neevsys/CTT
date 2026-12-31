@@ -1,0 +1,207 @@
+{
+  "lists": [
+    {
+      "name": "CTT_Employees",
+      "columns": [
+        { "name": "DisplayName", "type": "text" },
+        { "name": "Email", "type": "text" },
+        { "name": "Division", "type": "text" },
+        { "name": "Branch", "type": "text" },
+        { "name": "SupervisorEmail", "type": "text" },
+        { "name": "TaoEmail", "type": "text" },
+        { "name": "RoleName", "type": "text" },
+        { "name": "IsActive", "type": "boolean" }
+      ]
+    },
+    {
+      "name": "CTT_Requests",
+      "columns": [
+        { "name": "RequestNumber", "type": "text" },
+        { "name": "Status", "type": "text" },
+        { "name": "TravelerName", "type": "text" },
+        { "name": "TravelerEmail", "type": "text" },
+        { "name": "InitiatedByName", "type": "text" },
+        { "name": "InitiatedByEmail", "type": "text" },
+        { "name": "TravelAuthorizationNumber", "type": "text" },
+        { "name": "Destination", "type": "text" },
+        { "name": "DepartureDate", "type": "dateTime" },
+        { "name": "ReturnDate", "type": "dateTime" },
+        { "name": "TourOfDuty", "type": "text" },
+        { "name": "DepartFrom", "type": "text" },
+        { "name": "ReturnTo", "type": "text" },
+        { "name": "TimekeeperName", "type": "text" },
+        { "name": "TimekeeperEmail", "type": "text" },
+        { "name": "SupervisorEmail", "type": "text" },
+        { "name": "TaoEmail", "type": "text" },
+        { "name": "EstimatedMinutes", "type": "number" },
+        { "name": "Justification", "type": "note" },
+        { "name": "EmployeeCertifiedDate", "type": "dateTime" },
+        { "name": "SubmittedDate", "type": "dateTime" }
+      ]
+    },
+    {
+      "name": "CTT_Eligibility",
+      "columns": [
+        { "name": "RequestId", "type": "text" },
+        { "name": "Acknowledged", "type": "boolean" },
+        { "name": "AcknowledgedBy", "type": "text" },
+        { "name": "AcknowledgedDate", "type": "dateTime" }
+      ]
+    },
+    {
+      "name": "CTT_EstimatedTravelDetails",
+      "columns": [
+        { "name": "RequestId", "type": "text" },
+        { "name": "ActivityDescription", "type": "note" },
+        { "name": "StartDate", "type": "dateTime" },
+        { "name": "StartTime", "type": "text" },
+        { "name": "StartTimeZone", "type": "text" },
+        { "name": "EndDate", "type": "dateTime" },
+        { "name": "EndTime", "type": "text" },
+        { "name": "EndTimeZone", "type": "text" },
+        { "name": "WorkingMinutes", "type": "number" },
+        { "name": "CommutingMinutes", "type": "number" },
+        { "name": "WaitingMinutes", "type": "number" },
+        { "name": "OtherMinutes", "type": "number" },
+        { "name": "CreditableMinutes", "type": "number" },
+        { "name": "Justification", "type": "note" }
+      ]
+    },
+    {
+      "name": "CTT_ActualTravelDetails",
+      "columns": [
+        { "name": "RequestId", "type": "text" },
+        { "name": "ActivityDescription", "type": "note" },
+        { "name": "StartDate", "type": "dateTime" },
+        { "name": "StartTime", "type": "text" },
+        { "name": "StartTimeZone", "type": "text" },
+        { "name": "EndDate", "type": "dateTime" },
+        { "name": "EndTime", "type": "text" },
+        { "name": "EndTimeZone", "type": "text" },
+        { "name": "WorkingMinutes", "type": "number" },
+        { "name": "CommutingMinutes", "type": "number" },
+        { "name": "WaitingMinutes", "type": "number" },
+        { "name": "OtherMinutes", "type": "number" },
+        { "name": "CreditableMinutes", "type": "number" },
+        { "name": "Justification", "type": "note" },
+        { "name": "PSC36Id", "type": "text" }
+      ]
+    },
+    {
+      "name": "CTT_PSC36",
+      "columns": [
+        { "name": "PSC36Number", "type": "text" },
+        { "name": "RequestId", "type": "text" },
+        { "name": "EmployeeName", "type": "text" },
+        { "name": "EmployeeEmail", "type": "text" },
+        { "name": "Division", "type": "text" },
+        { "name": "Branch", "type": "text" },
+        { "name": "PayPeriodStart", "type": "dateTime" },
+        { "name": "PayPeriodEnd", "type": "dateTime" },
+        { "name": "Status", "type": "text" },
+        { "name": "TotalMinutes", "type": "number" },
+        { "name": "Justification", "type": "note" },
+        { "name": "LateJustification", "type": "note" },
+        { "name": "DueDate", "type": "dateTime" },
+        { "name": "SubmittedDate", "type": "dateTime" },
+        { "name": "EmployeeCertifiedDate", "type": "dateTime" },
+        { "name": "ApproverEmail", "type": "text" },
+        { "name": "ApprovedDate", "type": "dateTime" },
+        { "name": "PostedToItasDate", "type": "dateTime" },
+        { "name": "PostedToItasBy", "type": "text" }
+      ]
+    },
+    {
+      "name": "CTT_PSC36DailyHours",
+      "columns": [
+        { "name": "PSC36Id", "type": "text" },
+        { "name": "WorkDate", "type": "dateTime" },
+        { "name": "StartTime", "type": "text" },
+        { "name": "EndTime", "type": "text" },
+        { "name": "CreditableMinutes", "type": "number" },
+        { "name": "DailyType", "type": "text" }
+      ]
+    },
+    {
+      "name": "CTT_Approvals",
+      "columns": [
+        { "name": "RequestId", "type": "text" },
+        { "name": "PSC36Id", "type": "text" },
+        { "name": "ApproverName", "type": "text" },
+        { "name": "ApproverEmail", "type": "text" },
+        { "name": "ApproverRole", "type": "text" },
+        { "name": "CycleNumber", "type": "number" },
+        { "name": "Decision", "type": "text" },
+        { "name": "DecisionDate", "type": "dateTime" },
+        { "name": "Comments", "type": "note" }
+      ]
+    },
+    {
+      "name": "CTT_Documents",
+      "columns": [
+        { "name": "RequestId", "type": "text" },
+        { "name": "PSC36Id", "type": "text" },
+        { "name": "DocumentType", "type": "text" },
+        { "name": "Version", "type": "number" },
+        { "name": "DocumentReference", "type": "text" },
+        { "name": "GeneratedDate", "type": "dateTime" }
+      ]
+    },
+    {
+      "name": "CTT_Notifications",
+      "columns": [
+        { "name": "RequestId", "type": "text" },
+        { "name": "PSC36Id", "type": "text" },
+        { "name": "Recipient", "type": "text" },
+        { "name": "NotificationType", "type": "text" },
+        { "name": "ProcessingStatus", "type": "text" },
+        { "name": "ProcessedDate", "type": "dateTime" },
+        { "name": "Details", "type": "note" }
+      ]
+    },
+    {
+      "name": "CTT_AuditLog",
+      "columns": [
+        { "name": "EntityType", "type": "text" },
+        { "name": "EntityId", "type": "text" },
+        { "name": "Action", "type": "text" },
+        { "name": "ActorId", "type": "text" },
+        { "name": "EventDate", "type": "dateTime" },
+        { "name": "Details", "type": "note" }
+      ]
+    },
+    {
+      "name": "CTT_StatusHistory",
+      "columns": [
+        { "name": "RequestId", "type": "text" },
+        { "name": "PSC36Id", "type": "text" },
+        { "name": "FromStatus", "type": "text" },
+        { "name": "ToStatus", "type": "text" },
+        { "name": "ChangedBy", "type": "text" },
+        { "name": "ChangedDate", "type": "dateTime" }
+      ]
+    },
+    {
+      "name": "CTT_Configuration",
+      "columns": [
+        { "name": "SettingValue", "type": "note" },
+        { "name": "Description", "type": "text" }
+      ]
+    },
+    {
+      "name": "CTT_PayPeriods",
+      "columns": [
+        { "name": "PeriodStart", "type": "dateTime" },
+        { "name": "PeriodEnd", "type": "dateTime" },
+        { "name": "IsApproved", "type": "boolean" }
+      ]
+    },
+    {
+      "name": "CTT_Holidays",
+      "columns": [
+        { "name": "HolidayDate", "type": "dateTime" },
+        { "name": "Description", "type": "text" }
+      ]
+    }
+  ]
+}
