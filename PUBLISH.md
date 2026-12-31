@@ -2,13 +2,6 @@
 
 Written by nCode for this change. Every step names the Microsoft page it follows.
 
-## Verify in Studio
-
-Play the app in Power Apps Studio and check each of these:
-
-- As a Business Administrator, add a user and change an existing user's email and role; confirm each save succeeds and the updated row and role assignment appear in the Employees list.
-- As a Business Administrator, confirm the Manage users entry point opens the screen and the gallery shows Employees-list users and roles; as a non-administrator, confirm the entry point and editing controls are unavailable.
-
 ## Connect these SharePoint lists in Studio
 
 This change uses lists the app is not connected to. After importing the app, open Data > Add data > SharePoint, choose the site and add each one. Until then the formulas that use them show errors:
