@@ -16,4 +16,6 @@ App:
       EmployeeDirectory = CTT_Employees;
       // AB#590ca33f, ST-003 criterion 1: only an active Timekeeper in the Employees list may mark a PSC-36 as posted to ITAS.
       IsTimekeeper = !IsEmpty(Filter(EmployeeDirectory, Email = User().Email, RoleName = "Timekeeper", IsActive = true));
+      // AB#590ca33f, ST-006 criteria 1 and 2: access is granted only when an organizational account is signed in (Microsoft 365 / Entra ID).
+      IsSignedIn = !IsBlank(User().Email);
     Theme: =PowerAppsTheme

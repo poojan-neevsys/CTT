@@ -8,5 +8,6 @@
 # ************************************************************************************************
 EditorState:
   ScreensOrder:
+    - SignInScreen
     - Screen1
     - TravelAuthorizationScreen
