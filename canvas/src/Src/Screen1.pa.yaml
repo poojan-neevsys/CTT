@@ -58,6 +58,93 @@ Screens:
                           ="Travel Authorization"
                         Width: |-
                           =Max(96, 40 + 9 * Len(Self.Text))
+            - ProfileContainer1:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: |-
+                    =RGBA(255, 255, 255, 1)
+                  LayoutDirection: |-
+                    =LayoutDirection.Vertical
+                  LayoutGap: |-
+                    =4
+                  LayoutMinHeight: |-
+                    =16
+                  LayoutMinWidth: |-
+                    =16
+                  PaddingBottom: |-
+                    =8
+                  PaddingLeft: |-
+                    =8
+                  PaddingRight: |-
+                    =8
+                  PaddingTop: |-
+                    =8
+                  RadiusBottomLeft: |-
+                    =8
+                  RadiusBottomRight: |-
+                    =8
+                  RadiusTopLeft: |-
+                    =8
+                  RadiusTopRight: |-
+                    =8
+                  Width: |-
+                    =Parent.Width
+                Children:
+                  - ProfileHeaderText:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Your profile"
+                        Text: |-
+                          ="Your profile"
+                        Width: |-
+                          =Parent.Width
+                  - ProfileNameText:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Name: " & Coalesce(CurrentEmployee.DisplayName, User().FullName)
+                        Text: |-
+                          ="Name: " & Coalesce(CurrentEmployee.DisplayName, User().FullName)
+                        Width: |-
+                          =Parent.Width
+                  - ProfileEmailText:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Email: " & User().Email
+                        Text: |-
+                          ="Email: " & User().Email
+                        Width: |-
+                          =Parent.Width
+                  - ProfileDivisionText:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Division: " & Coalesce(CurrentEmployee.Division, "Not in the Employees list")
+                        Text: |-
+                          ="Division: " & Coalesce(CurrentEmployee.Division, "Not in the Employees list")
+                        Width: |-
+                          =Parent.Width
+                  - ProfileBranchText:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Branch: " & Coalesce(CurrentEmployee.Branch, "Not in the Employees list")
+                        Text: |-
+                          ="Branch: " & Coalesce(CurrentEmployee.Branch, "Not in the Employees list")
+                        Width: |-
+                          =Parent.Width
+                  - ProfileRoleText:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Role: " & Coalesce(CurrentEmployee.RoleName, "Not in the Employees list")
+                        Text: |-
+                          ="Role: " & Coalesce(CurrentEmployee.RoleName, "Not in the Employees list")
+                        Width: |-
+                          =Parent.Width
             - MainContainer1:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
