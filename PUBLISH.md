@@ -6,14 +6,14 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- Sign in as an employee without an additional-access role and open MyRequestsScreen: confirm only that employee's requests are listed.
-- As an employee without authorization, invoke Open on another person's request if available: confirm no request is selected and an access-denied notification appears; also verify an authorized user can open it.
+- As a Travel Planner, select an employee who authorized you, enter a destination, and create the request; verify the success notification appears and the request is created for that employee.
 
 ## Connect these SharePoint lists in Studio
 
 This change uses lists the app is not connected to. After importing the app, open Data > Add data > SharePoint, choose the site and add each one. Until then the formulas that use them show errors:
 
 - CTT_Employees
+- CTT_TravelPlannerAuthorizations
 - CTT_Eligibility
 - CTT_EstimatedTravelDetails
 - CTT_ActualTravelDetails
