@@ -1,0 +1,97 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+#
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+#
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  MyRequestsScreen:
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+      LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
+    Children:
+      - MyRequestsBody:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(245, 245, 245, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =12
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            Width: =Parent.Width
+          Children:
+            # AB#590ca33f, ST-009 criterion 1: the list shows only the signed-in employee's own requests,
+            # unless the user holds an additional-access role (CanViewAllRequests in App.pa.yaml).
+            - MyRequestsHeaderText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="My CTT requests"
+                  Width: |-
+                    =Parent.Width
+            - MyRequestsGallery:
+                Control: Gallery
+                Variant: Vertical
+                Properties:
+                  AccessibleLabel: |-
+                    ="My CTT requests"
+                  AlignInContainer: |-
+                    =AlignInContainer.Stretch
+                  Height: |-
+                    =320
+                  Items: |-
+                    =Filter(CTT_Requests, IsSignedIn && (CanViewAllRequests || TravelerEmail = User().Email))
+                  TemplateSize: |-
+                    =48
+                Children:
+                  - MyRequestRowText:
+                      Control: ModernText
+                      Properties:
+                        Text: |-
+                          =ThisItem.RequestNumber & " - " & ThisItem.Destination
+                        Width: |-
+                          =Parent.TemplateWidth - 130
+                  # AB#590ca33f, ST-009 criterion 2: opening another person's request is denied unless the user has additional access.
+                  - OpenMyRequestButton:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Open request " & ThisItem.RequestNumber
+                        Appearance: |-
+                          =ButtonAppearance.Secondary
+                        OnSelect: |-
+                          =If(
+                              CanViewAllRequests || ThisItem.TravelerEmail = User().Email,
+                              UpdateContext({SelectedRequestNumber: ThisItem.RequestNumber}),
+                              Notify("You do not have access to this request.", NotificationType.Error)
+                          )
+                        Text: |-
+                          ="Open"
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))
+                        X: |-
+                          =Parent.TemplateWidth - Self.Width - 8
+            - SelectedRequestText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Selected request: " & SelectedRequestNumber
+                  Width: |-
+                    =Parent.Width
+            - BackToHomeFromMyRequestsButton:
+                Control: ModernButton
+                Properties:
+                  OnSelect: |-
+                    =Navigate(Screen1, ScreenTransition.None)
+                  Text: |-
+                    ="Back"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
