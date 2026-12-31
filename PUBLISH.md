@@ -2,12 +2,6 @@
 
 Written by nCode for this change. Every step names the Microsoft page it follows.
 
-## Verify in Studio
-
-Play the app in Power Apps Studio and check each of these:
-
-- Type a Travel Authorization number, select Accept number, and confirm the success notification and locally retained value without a Go.gov request.
-
 ## Connect these SharePoint lists in Studio
 
 This change uses lists the app is not connected to. After importing the app, open Data > Add data > SharePoint, choose the site and add each one. Until then the formulas that use them show errors:
