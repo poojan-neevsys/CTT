@@ -37,5 +37,7 @@ App:
       PlannerAuthorizations = Filter(CTT_TravelPlannerAuthorizations, PlannerEmail = User().Email, IsActive = true);
       AuthorizedEmployees = Filter(EmployeeDirectory, IsActive = true, IsEmpty(Filter(PlannerAuthorizations, EmployeeEmail = Email)) = false);
       // AB#590ca33f, ST-011 criterion 1: the role names a Business Administrator can assign in the Employees list (RoleName). Same names as the HasRole flags above.
+      // AB#590ca33f, ST-016 criterion 2: any update to a CTT_Requests record merges these fields into the Patch so modified-by and modified-date are stamped.
+      RequestModifiedFields = {ModifiedBy: User().Email, ModifiedDate: Now()};
       RoleOptions = Table({Value: "Employee"}, {Value: "Travel Planner"}, {Value: "Leave Approving Official (Supervisor)"}, {Value: "Travel Authorizing Official"}, {Value: "Timekeeper"}, {Value: "Business Administrator"}, {Value: "Technical Administrator"});
     Theme: =PowerAppsTheme
