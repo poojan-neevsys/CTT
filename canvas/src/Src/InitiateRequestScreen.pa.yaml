@@ -79,6 +79,8 @@ Screens:
                     =320
             # AB#590ca33f, ST-010 criterion 1: the request is saved for the chosen employee and the signed-in planner is recorded as initiator.
             # The save checks the Travel Planner role again, so a hidden button is not the only control.
+            # AB#590ca33f, ST-012 criteria 1 and 2: the saved row gets a unique primary identifier (its SharePoint item Id, assigned on save)
+            # and a unique CTT request number: a timestamp plus the full 32-character GUID (no dashes), so two requests never share a number.
             - InitiateRequestCreateButton:
                 Control: ModernButton
                 Properties:
@@ -91,7 +93,7 @@ Screens:
                   OnSelect: |-
                     =If(
                         HasRoleTravelPlanner && !IsBlank(InitiateRequestEmployeeDropdown.Selected) && !IsBlank(Trim(InitiateRequestDestinationInput.Text)) && !IsEmpty(Filter(AuthorizedEmployees, Email = InitiateRequestEmployeeDropdown.Selected.Email)),
-                        Patch(CTT_Requests, Defaults(CTT_Requests), {RequestNumber: "REQ-" & Text(Now(), "yyyymmddhhmmss"), Status: "New", TravelerName: InitiateRequestEmployeeDropdown.Selected.DisplayName, TravelerEmail: InitiateRequestEmployeeDropdown.Selected.Email, InitiatedByName: User().FullName, InitiatedByEmail: User().Email, Destination: Trim(InitiateRequestDestinationInput.Text), SupervisorEmail: InitiateRequestEmployeeDropdown.Selected.SupervisorEmail, TaoEmail: InitiateRequestEmployeeDropdown.Selected.TaoEmail});
+                        Patch(CTT_Requests, Defaults(CTT_Requests), {RequestNumber: "REQ-" & Text(Now(), "yyyymmddhhmmss") & "-" & Upper(Substitute(GUID(), "-", "")), Status: "New", TravelerName: InitiateRequestEmployeeDropdown.Selected.DisplayName, TravelerEmail: InitiateRequestEmployeeDropdown.Selected.Email, InitiatedByName: User().FullName, InitiatedByEmail: User().Email, Destination: Trim(InitiateRequestDestinationInput.Text), SupervisorEmail: InitiateRequestEmployeeDropdown.Selected.SupervisorEmail, TaoEmail: InitiateRequestEmployeeDropdown.Selected.TaoEmail});
                         If(IsEmpty(Errors(CTT_Requests)), Notify("Request created for the employee.", NotificationType.Success); Reset(InitiateRequestDestinationInput), Notify("Not saved. Try again.", NotificationType.Error)),
                         Notify("Choose an employee who authorized you and enter a destination. Only a Travel Planner can start a request on behalf of an employee.", NotificationType.Error)
                     )
