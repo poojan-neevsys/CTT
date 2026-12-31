@@ -18,4 +18,6 @@ App:
       IsTimekeeper = !IsEmpty(Filter(EmployeeDirectory, Email = User().Email, RoleName = "Timekeeper", IsActive = true));
       // AB#590ca33f, ST-006 criteria 1 and 2: access is granted only when an organizational account is signed in (Microsoft 365 / Entra ID).
       IsSignedIn = !IsBlank(User().Email);
+      // AB#590ca33f, ST-007 criterion 1: the signed-in user's row in the Employees list, used to show profile information on the home screen. Blank when the account is not listed.
+      CurrentEmployee = LookUp(EmployeeDirectory, Email = User().Email);
     Theme: =PowerAppsTheme
