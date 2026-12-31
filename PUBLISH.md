@@ -2,12 +2,6 @@
 
 Written by nCode for this change. Every step names the Microsoft page it follows.
 
-## Verify in Studio
-
-Play the app in Power Apps Studio and check each of these:
-
-- Sign in and open the application: confirm the profile section and the signed-in user's information are visible. Also check an account absent from Employees shows the fallback values.
-
 ## Connect these SharePoint lists in Studio
 
 This change uses lists the app is not connected to. After importing the app, open Data > Add data > SharePoint, choose the site and add each one. Until then the formulas that use them show errors:

@@ -16,6 +16,16 @@ App:
       EmployeeDirectory = CTT_Employees;
       // AB#590ca33f, ST-003 criterion 1: only an active Timekeeper in the Employees list may mark a PSC-36 as posted to ITAS.
       IsTimekeeper = !IsEmpty(Filter(EmployeeDirectory, Email = User().Email, RoleName = "Timekeeper", IsActive = true));
+      // AB#590ca33f, ST-008 criterion 1: one flag per assigned role. A user holds a role when an active row in the Employees list gives it to the signed-in account. Features check these flags; no feature is open by default.
+      HasRoleEmployee = !IsEmpty(Filter(EmployeeDirectory, Email = User().Email, RoleName = "Employee", IsActive = true));
+      HasRoleTravelPlanner = !IsEmpty(Filter(EmployeeDirectory, Email = User().Email, RoleName = "Travel Planner", IsActive = true));
+      HasRoleLeaveApprovingOfficial = !IsEmpty(Filter(EmployeeDirectory, Email = User().Email, RoleName = "Leave Approving Official (Supervisor)", IsActive = true));
+      HasRoleTravelAuthorizingOfficial = !IsEmpty(Filter(EmployeeDirectory, Email = User().Email, RoleName = "Travel Authorizing Official", IsActive = true));
+      HasRoleTimekeeper = IsTimekeeper;
+      HasRoleBusinessAdministrator = !IsEmpty(Filter(EmployeeDirectory, Email = User().Email, RoleName = "Business Administrator", IsActive = true));
+      HasRoleTechnicalAdministrator = !IsEmpty(Filter(EmployeeDirectory, Email = User().Email, RoleName = "Technical Administrator", IsActive = true));
+      // AB#590ca33f, ST-008 criterion 1 (assumption: the story does not name the roles): Travel Authorization is open to the travel roles only.
+      CanOpenTravelAuthorization = HasRoleEmployee || HasRoleTravelPlanner || HasRoleTravelAuthorizingOfficial;
       // AB#590ca33f, ST-006 criteria 1 and 2: access is granted only when an organizational account is signed in (Microsoft 365 / Entra ID).
       IsSignedIn = !IsBlank(User().Email);
       // AB#590ca33f, ST-007 criterion 1: the signed-in user's row in the Employees list, used to show profile information on the home screen. Blank when the account is not listed.
