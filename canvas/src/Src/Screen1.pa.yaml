@@ -56,6 +56,8 @@ Screens:
                           =Navigate(TravelAuthorizationScreen, ScreenTransition.None)
                         Text: |-
                           ="Travel Authorization"
+                        Visible: |-
+                          =CanOpenTravelAuthorization
                         Width: |-
                           =Max(96, 40 + 9 * Len(Self.Text))
             - ProfileContainer1:
@@ -214,6 +216,9 @@ Screens:
                                 ="Mark as posted to ITAS"
                               Width: |-
                                 =Max(96, 40 + 9 * Len(Self.Text))
+                              # AB#590ca33f, ST-008 criterion 1: only a Timekeeper sees the posting feature.
+                              Visible: |-
+                                =HasRoleTimekeeper
                               X: |-
                                 =Parent.TemplateWidth - Self.Width - 8
             - FooterContainer1:
