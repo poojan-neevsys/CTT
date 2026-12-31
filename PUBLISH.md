@@ -2,6 +2,13 @@
 
 Written by nCode for this change. Every step names the Microsoft page it follows.
 
+## Verify in Studio
+
+Play the app in Power Apps Studio and check each of these:
+
+- Select an employee, remove that employee from CTT_Employees, then save; confirm the request is not created and an error notification appears.
+- Create a request and inspect EmployeeId in CTT_Requests; confirm it links to the selected CTT_Employees record.
+
 ## Connect these SharePoint lists in Studio
 
 This change uses lists the app is not connected to. After importing the app, open Data > Add data > SharePoint, choose the site and add each one. Until then the formulas that use them show errors:

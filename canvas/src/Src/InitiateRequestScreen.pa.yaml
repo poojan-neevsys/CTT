@@ -79,6 +79,7 @@ Screens:
                     =320
             # AB#590ca33f, ST-010 criterion 1: the request is saved for the chosen employee and the signed-in planner is recorded as initiator.
             # The save checks the Travel Planner role again, so a hidden button is not the only control.
+            # AB#590ca33f, ST-014 criterion 1: the save is rejected when the referenced employee record does not exist in the Employees list (checked by ID before Patch).
             # AB#590ca33f, ST-012 criteria 1 and 2: the saved row gets a unique primary identifier (its SharePoint item Id, assigned on save)
             # and a unique CTT request number: a timestamp plus the full 32-character GUID (no dashes), so two requests never share a number.
             - InitiateRequestCreateButton:
@@ -92,9 +93,10 @@ Screens:
                     =If(HasRoleTravelPlanner, DisplayMode.Edit, DisplayMode.Disabled)
                   OnSelect: |-
                     =If(
-                        HasRoleTravelPlanner && !IsBlank(InitiateRequestEmployeeDropdown.Selected) && !IsBlank(InitiateRequestEmployeeDropdown.Selected.ID) && !IsBlank(Trim(InitiateRequestDestinationInput.Text)) && !IsEmpty(Filter(AuthorizedEmployees, Email = InitiateRequestEmployeeDropdown.Selected.Email)),
+                        HasRoleTravelPlanner && !IsBlank(InitiateRequestEmployeeDropdown.Selected) && !IsBlank(InitiateRequestEmployeeDropdown.Selected.ID) && !IsBlank(Trim(InitiateRequestDestinationInput.Text)) && !IsEmpty(Filter(AuthorizedEmployees, Email = InitiateRequestEmployeeDropdown.Selected.Email)) && !IsBlank(LookUp(EmployeeDirectory, ID = InitiateRequestEmployeeDropdown.Selected.ID)),
                         // AB#590ca33f, ST-013 criterion 1: the request stores the chosen employee's Employees list ID in EmployeeId, so each request belongs to exactly one employee.
-                        Patch(CTT_Requests, Defaults(CTT_Requests), {RequestNumber: "REQ-" & Text(Now(), "yyyymmddhhmmss") & "-" & Upper(Substitute(GUID(), "-", "")), Status: "New", EmployeeId: InitiateRequestEmployeeDropdown.Selected.ID, TravelerName: InitiateRequestEmployeeDropdown.Selected.DisplayName, TravelerEmail: InitiateRequestEmployeeDropdown.Selected.Email, InitiatedByName: User().FullName, InitiatedByEmail: User().Email, Destination: Trim(InitiateRequestDestinationInput.Text), SupervisorEmail: InitiateRequestEmployeeDropdown.Selected.SupervisorEmail, TaoEmail: InitiateRequestEmployeeDropdown.Selected.TaoEmail});
+                        // AB#590ca33f, ST-014 criterion 2: EmployeeId is a SharePoint lookup column to CTT_Employees, so it is saved as a lookup record (Id and Value).
+                        Patch(CTT_Requests, Defaults(CTT_Requests), {RequestNumber: "REQ-" & Text(Now(), "yyyymmddhhmmss") & "-" & Upper(Substitute(GUID(), "-", "")), Status: "New", EmployeeId: {Id: InitiateRequestEmployeeDropdown.Selected.ID, Value: InitiateRequestEmployeeDropdown.Selected.DisplayName},TravelerName: InitiateRequestEmployeeDropdown.Selected.DisplayName, TravelerEmail: InitiateRequestEmployeeDropdown.Selected.Email, InitiatedByName: User().FullName, InitiatedByEmail: User().Email, Destination: Trim(InitiateRequestDestinationInput.Text), SupervisorEmail: InitiateRequestEmployeeDropdown.Selected.SupervisorEmail, TaoEmail: InitiateRequestEmployeeDropdown.Selected.TaoEmail});
                         If(IsEmpty(Errors(CTT_Requests)), Notify("Request created for the employee.", NotificationType.Success); Reset(InitiateRequestDestinationInput), Notify("Not saved. Try again.", NotificationType.Error)),
                         Notify("Choose an employee who authorized you and enter a destination. Only a Travel Planner can start a request on behalf of an employee.", NotificationType.Error)
                     )

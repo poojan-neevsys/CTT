@@ -20,7 +20,7 @@
         { "name": "Status", "type": "text" },
         { "name": "TravelerName", "type": "text" },
         { "name": "TravelerEmail", "type": "text" },
-        { "name": "EmployeeId", "type": "number" },
+        { "name": "EmployeeId", "type": "lookup", "lookupList": "CTT_Employees" },
         { "name": "InitiatedByName", "type": "text" },
         { "name": "InitiatedByEmail", "type": "text" },
         { "name": "TravelAuthorizationNumber", "type": "text" },
