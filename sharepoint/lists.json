@@ -34,10 +34,14 @@
         { "name": "TimekeeperEmail", "type": "text" },
         { "name": "SupervisorEmail", "type": "text" },
         { "name": "TaoEmail", "type": "text" },
-        { "name": "EstimatedMinutes", "type": "number", "decimals": 0 },
+        { "name": "EstimatedMinutes", "type": "number" },
         { "name": "Justification", "type": "note" },
         { "name": "EmployeeCertifiedDate", "type": "dateTime" },
-        { "name": "SubmittedDate", "type": "dateTime" }
+        { "name": "SubmittedDate", "type": "dateTime" },
+        { "name": "CreatedBy", "type": "text" },
+        { "name": "CreatedDate", "type": "dateTime" },
+        { "name": "ModifiedBy", "type": "text" },
+        { "name": "ModifiedDate", "type": "dateTime" }
       ]
     },
     {
@@ -68,11 +72,11 @@
         { "name": "EndDate", "type": "dateTime" },
         { "name": "EndTime", "type": "text" },
         { "name": "EndTimeZone", "type": "text" },
-        { "name": "WorkingMinutes", "type": "number", "decimals": 0 },
-        { "name": "CommutingMinutes", "type": "number", "decimals": 0 },
-        { "name": "WaitingMinutes", "type": "number", "decimals": 0 },
-        { "name": "OtherMinutes", "type": "number", "decimals": 0 },
-        { "name": "CreditableMinutes", "type": "number", "decimals": 0 },
+        { "name": "WorkingMinutes", "type": "number" },
+        { "name": "CommutingMinutes", "type": "number" },
+        { "name": "WaitingMinutes", "type": "number" },
+        { "name": "OtherMinutes", "type": "number" },
+        { "name": "CreditableMinutes", "type": "number" },
         { "name": "Justification", "type": "note" }
       ]
     },
@@ -87,11 +91,11 @@
         { "name": "EndDate", "type": "dateTime" },
         { "name": "EndTime", "type": "text" },
         { "name": "EndTimeZone", "type": "text" },
-        { "name": "WorkingMinutes", "type": "number", "decimals": 0 },
-        { "name": "CommutingMinutes", "type": "number", "decimals": 0 },
-        { "name": "WaitingMinutes", "type": "number", "decimals": 0 },
-        { "name": "OtherMinutes", "type": "number", "decimals": 0 },
-        { "name": "CreditableMinutes", "type": "number", "decimals": 0 },
+        { "name": "WorkingMinutes", "type": "number" },
+        { "name": "CommutingMinutes", "type": "number" },
+        { "name": "WaitingMinutes", "type": "number" },
+        { "name": "OtherMinutes", "type": "number" },
+        { "name": "CreditableMinutes", "type": "number" },
         { "name": "Justification", "type": "note" },
         { "name": "PSC36Id", "type": "text" }
       ]
