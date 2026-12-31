@@ -46,6 +46,18 @@ Screens:
                   RadiusBottomRight: =8
                   RadiusTopLeft: =8
                   RadiusTopRight: =8
+                Children:
+                  - OpenTravelAuthorizationButton:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Open Travel Authorization number"
+                        OnSelect: |-
+                          =Navigate(TravelAuthorizationScreen, ScreenTransition.None)
+                        Text: |-
+                          ="Travel Authorization"
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))
             - MainContainer1:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout

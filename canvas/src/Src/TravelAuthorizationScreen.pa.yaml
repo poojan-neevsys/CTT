@@ -1,0 +1,122 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+#
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+#
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  TravelAuthorizationScreen:
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+      LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
+    Children:
+      - TravelAuthorizationBody:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(245, 245, 245, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =12
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            Width: =Parent.Width
+          Children:
+            # AB#590ca33f, ST-004 criterion 1: the Travel Authorization number is typed by the user.
+            # No connection to Go.gov: the value is only kept in the app.
+            - TravelAuthorizationNumberLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Travel Authorization number"
+                  Width: |-
+                    =Parent.Width
+            - TravelAuthorizationNumberInput:
+                Control: ModernTextInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Travel Authorization number"
+                  Placeholder: |-
+                    ="Type the Travel Authorization number"
+                  Width: |-
+                    =320
+            - AcceptTravelAuthorizationNumberButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Accept Travel Authorization number"
+                  Appearance: |-
+                    =ButtonAppearance.Primary
+                  OnSelect: |-
+                    =If(
+                        IsBlank(Trim(TravelAuthorizationNumberInput.Text)) || Len(Trim(TravelAuthorizationNumberInput.Text)) > 50,
+                        Notify("Enter a Travel Authorization number of up to 50 characters.", NotificationType.Error),
+                        Set(TravelAuthorizationNumberValue, Trim(TravelAuthorizationNumberInput.Text));
+                        Notify("Travel Authorization number accepted.", NotificationType.Success)
+                    )
+                  Text: |-
+                    ="Accept number"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
+            # AB#590ca33f, ST-004 criterion 2: the approved form is downloaded only.
+            # Download saves the file to the user's device. Nothing is patched to
+            # CTT_Requests or CTT_Documents here, so the file is not attached to any Travel Authorization.
+            - ApprovedFormHeaderText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Approved form"
+                  Width: |-
+                    =Parent.Width
+            - ApprovedFormGallery:
+                Control: Gallery
+                Variant: Vertical
+                Properties:
+                  AccessibleLabel: |-
+                    ="Approved forms"
+                  AlignInContainer: |-
+                    =AlignInContainer.Stretch
+                  Height: |-
+                    =320
+                  Items: |-
+                    =Filter(CTT_Documents, DocumentType = "ApprovedForm")
+                  TemplateSize: |-
+                    =48
+                Children:
+                  - ApprovedFormRowText:
+                      Control: ModernText
+                      Properties:
+                        Text: |-
+                          =ThisItem.DocumentReference
+                        Width: |-
+                          =Parent.TemplateWidth - 230
+                  - DownloadApprovedFormButton:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Download approved form " & ThisItem.DocumentReference
+                        Appearance: |-
+                          =ButtonAppearance.Secondary
+                        OnSelect: |-
+                          =Download(ThisItem.DocumentReference)
+                        Text: |-
+                          ="Download approved form"
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))
+                        X: |-
+                          =Parent.TemplateWidth - Self.Width - 8
+            - BackToHomeFromTravelAuthorizationButton:
+                Control: ModernButton
+                Properties:
+                  OnSelect: |-
+                    =Navigate(Screen1, ScreenTransition.None)
+                  Text: |-
+                    ="Back"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
