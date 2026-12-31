@@ -11,3 +11,4 @@ EditorState:
     - SignInScreen
     - Screen1
     - TravelAuthorizationScreen
+    - MyRequestsScreen

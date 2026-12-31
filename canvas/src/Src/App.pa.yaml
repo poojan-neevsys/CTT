@@ -30,4 +30,6 @@ App:
       IsSignedIn = !IsBlank(User().Email);
       // AB#590ca33f, ST-007 criterion 1: the signed-in user's row in the Employees list, used to show profile information on the home screen. Blank when the account is not listed.
       CurrentEmployee = LookUp(EmployeeDirectory, Email = User().Email);
+      // AB#590ca33f, ST-009 criteria 1 and 2 (assumption: the story does not name the additional-access roles): these roles may view every CTT request. Everyone else sees only requests where they are the traveler.
+      CanViewAllRequests = HasRoleBusinessAdministrator || HasRoleTechnicalAdministrator || HasRoleTravelAuthorizingOfficial;
     Theme: =PowerAppsTheme
