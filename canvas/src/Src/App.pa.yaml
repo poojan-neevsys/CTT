@@ -36,4 +36,6 @@ App:
       // PlannerAuthorizations are the active rows that name the signed-in user as planner. AuthorizedEmployees are the active employees who authorized that planner.
       PlannerAuthorizations = Filter(CTT_TravelPlannerAuthorizations, PlannerEmail = User().Email, IsActive = true);
       AuthorizedEmployees = Filter(EmployeeDirectory, IsActive = true, IsEmpty(Filter(PlannerAuthorizations, EmployeeEmail = Email)) = false);
+      // AB#590ca33f, ST-011 criterion 1: the role names a Business Administrator can assign in the Employees list (RoleName). Same names as the HasRole flags above.
+      RoleOptions = Table({Value: "Employee"}, {Value: "Travel Planner"}, {Value: "Leave Approving Official (Supervisor)"}, {Value: "Travel Authorizing Official"}, {Value: "Timekeeper"}, {Value: "Business Administrator"}, {Value: "Technical Administrator"});
     Theme: =PowerAppsTheme
