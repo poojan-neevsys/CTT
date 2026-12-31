@@ -74,6 +74,20 @@ Screens:
                           =HasRoleTravelPlanner
                         Width: |-
                           =Max(96, 40 + 9 * Len(Self.Text))
+                  # AB#590ca33f, ST-011 criterion 2: users and role assignments are managed in the Employees list; only a Business Administrator sees the entry point.
+                  - ManageUsersButton:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Manage users and role assignments"
+                        OnSelect: |-
+                          =Navigate(ManageUsersScreen, ScreenTransition.None)
+                        Text: |-
+                          ="Manage users"
+                        Visible: |-
+                          =HasRoleBusinessAdministrator
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))
             - ProfileContainer1:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout

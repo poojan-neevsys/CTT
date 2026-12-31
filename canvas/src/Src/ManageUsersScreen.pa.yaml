@@ -1,0 +1,241 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+#
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+#
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+# AB#590ca33f, ST-011 criteria 1 and 2: a Business Administrator adds or changes users and role assignments in the Employees list (EmployeeDirectory = CTT_Employees).
+Screens:
+  ManageUsersScreen:
+    Properties:
+      Fill: |-
+        =RGBA(245, 245, 245, 1)
+    Children:
+      - ManageUsersContainer:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Height: |-
+              =Parent.Height
+            LayoutDirection: |-
+              =LayoutDirection.Vertical
+            LayoutGap: |-
+              =12
+            LayoutOverflowY: |-
+              =LayoutOverflow.Scroll
+            PaddingBottom: |-
+              =16
+            PaddingLeft: |-
+              =16
+            PaddingRight: |-
+              =16
+            PaddingTop: |-
+              =16
+            Width: |-
+              =Parent.Width
+          Children:
+            - ManageUsersBackButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Back to home"
+                  OnSelect: |-
+                    =Navigate(Screen1, ScreenTransition.None)
+                  Text: |-
+                    ="Back"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
+            - ManageUsersTitleText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Manage users and role assignments"
+                  Width: |-
+                    =Parent.Width
+            - ManageUsersNoAccessText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Only a Business Administrator can manage users and role assignments."
+                  Visible: |-
+                    =!HasRoleBusinessAdministrator
+                  Width: |-
+                    =Parent.Width
+            - ManageUsersGallery:
+                Control: Gallery
+                Variant: Vertical
+                Properties:
+                  AccessibleLabel: |-
+                    ="Users and role assignments from the Employees list"
+                  AlignInContainer: |-
+                    =AlignInContainer.Stretch
+                  Height: |-
+                    =240
+                  Items: |-
+                    =SortByColumns(EmployeeDirectory, "Email", SortOrder.Ascending)
+                  TemplateSize: |-
+                    =48
+                  Visible: |-
+                    =HasRoleBusinessAdministrator
+                Children:
+                  - UserRowText:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: |-
+                          =ThisItem.Email & " " & ThisItem.RoleName
+                        Text: |-
+                          =ThisItem.Email & " - " & ThisItem.RoleName & If(ThisItem.IsActive, " (active)", " (inactive)")
+                        Width: |-
+                          =Parent.TemplateWidth - 120
+                  - EditUserButton:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Edit user " & ThisItem.Email
+                        OnSelect: |-
+                          =UpdateContext({SelectedUser: ThisItem})
+                        Text: |-
+                          ="Edit"
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))
+                        X: |-
+                          =Parent.TemplateWidth - Self.Width - 8
+            - ManageUsersFormContainer:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: |-
+                    =RGBA(255, 255, 255, 1)
+                  LayoutDirection: |-
+                    =LayoutDirection.Vertical
+                  LayoutGap: |-
+                    =8
+                  LayoutMinHeight: |-
+                    =16
+                  LayoutMinWidth: |-
+                    =16
+                  PaddingBottom: |-
+                    =8
+                  PaddingLeft: |-
+                    =8
+                  PaddingRight: |-
+                    =8
+                  PaddingTop: |-
+                    =8
+                  RadiusBottomLeft: |-
+                    =8
+                  RadiusBottomRight: |-
+                    =8
+                  RadiusTopLeft: |-
+                    =8
+                  RadiusTopRight: |-
+                    =8
+                  Visible: |-
+                    =HasRoleBusinessAdministrator
+                  Width: |-
+                    =Parent.Width
+                Children:
+                  - UserEmailLabel:
+                      Control: ModernText
+                      Properties:
+                        Text: |-
+                          ="Email"
+                        Width: |-
+                          =Parent.Width
+                  - UserEmailInput:
+                      Control: ModernTextInput
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Email"
+                        Default: |-
+                          =If(IsBlank(SelectedUser), "", SelectedUser.Email)
+                        Placeholder: |-
+                          ="Email address"
+                        Width: |-
+                          =320
+                  - UserNameLabel:
+                      Control: ModernText
+                      Properties:
+                        Text: |-
+                          ="Display name"
+                        Width: |-
+                          =Parent.Width
+                  - UserNameInput:
+                      Control: ModernTextInput
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Display name"
+                        Default: |-
+                          =If(IsBlank(SelectedUser), "", SelectedUser.DisplayName)
+                        Placeholder: |-
+                          ="Full name"
+                        Width: |-
+                          =320
+                  - UserRoleLabel:
+                      Control: ModernText
+                      Properties:
+                        Text: |-
+                          ="Role"
+                        Width: |-
+                          =Parent.Width
+                  - UserRoleDropdown:
+                      Control: ModernDropdown
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Role"
+                        Default: |-
+                          =If(IsBlank(SelectedUser), Blank(), LookUp(RoleOptions, Value = SelectedUser.RoleName))
+                        ItemDisplayText: |-
+                          =ThisItem.Value
+                        Items: |-
+                          =RoleOptions
+                        Width: |-
+                          =320
+                  - UserActiveToggle:
+                      Control: ModernToggle
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Active"
+                        Default: |-
+                          =If(IsBlank(SelectedUser), true, SelectedUser.IsActive)
+                        Label: |-
+                          ="Active"
+                  # AB#590ca33f, ST-011 criterion 1: the save checks the role again on the server side of the app, adds a new row or changes the existing row for that email, and reports the result.
+                  - SaveUserButton:
+                      Control: ModernButton
+                      Properties:
+                        Appearance: |-
+                          =ButtonAppearance.Primary
+                        OnSelect: |-
+                          =If(
+                              !HasRoleBusinessAdministrator,
+                              Notify("Only a Business Administrator can manage users.", NotificationType.Error),
+                              IsBlank(Find("@", Trim(UserEmailInput.Text))) || IsBlank(Trim(UserNameInput.Text)) || IsBlank(UserRoleDropdown.Selected),
+                              Notify("Enter an email with @, a display name and a role.", NotificationType.Error),
+                              Patch(
+                                  EmployeeDirectory,
+                                  If(
+                                      IsBlank(SelectedUser),
+                                      Defaults(EmployeeDirectory),
+                                      SelectedUser
+                                  ),
+                                  {
+                                      Email: Trim(UserEmailInput.Text),
+                                      DisplayName: Trim(UserNameInput.Text),
+                                      RoleName: UserRoleDropdown.Selected.Value,
+                                      IsActive: UserActiveToggle.Checked
+                                  }
+                              );
+                              If(
+                                  IsEmpty(Errors(EmployeeDirectory)),
+                                  Refresh(CTT_Employees);
+                                  Notify("Saved.", NotificationType.Success),
+                                  Notify("Not saved. Try again.", NotificationType.Error)
+                              )
+                          )
+                        Text: |-
+                          ="Save user"
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))

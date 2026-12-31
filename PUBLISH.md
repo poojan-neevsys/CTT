@@ -6,7 +6,8 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- As a Travel Planner, select an employee who authorized you, enter a destination, and create the request; verify the success notification appears and the request is created for that employee.
+- As a Business Administrator, add a user and change an existing user's email and role; confirm each save succeeds and the updated row and role assignment appear in the Employees list.
+- As a Business Administrator, confirm the Manage users entry point opens the screen and the gallery shows Employees-list users and roles; as a non-administrator, confirm the entry point and editing controls are unavailable.
 
 ## Connect these SharePoint lists in Studio
 
