@@ -40,6 +40,14 @@
       ]
     },
     {
+      "name": "CTT_TravelPlannerAuthorizations",
+      "columns": [
+        { "name": "EmployeeEmail", "type": "text" },
+        { "name": "PlannerEmail", "type": "text" },
+        { "name": "IsActive", "type": "boolean" }
+      ]
+    },
+    {
       "name": "CTT_Eligibility",
       "columns": [
         { "name": "RequestId", "type": "text" },

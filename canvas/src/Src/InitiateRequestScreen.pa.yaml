@@ -1,0 +1,112 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+#
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+#
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  InitiateRequestScreen:
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+      LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
+    Children:
+      - InitiateRequestBody:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(245, 245, 245, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =12
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            Width: =Parent.Width
+          Children:
+            # AB#590ca33f, ST-010 criterion 1: a Travel Planner starts a request for an employee.
+            # AB#590ca33f, ST-010 criterion 1: only employees who authorized the signed-in Travel Planner are selectable (AuthorizedEmployees in App.pa.yaml).
+            - InitiateRequestHeaderText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Start a request on behalf of an employee"
+                  Width: |-
+                    =Parent.Width
+            - InitiateRequestEmployeeLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Employee"
+                  Width: |-
+                    =Parent.Width
+            - InitiateRequestEmployeeDropdown:
+                Control: ModernDropdown
+                Properties:
+                  AccessibleLabel: |-
+                    ="Employee"
+                  ItemDisplayText: |-
+                    =ThisItem.DisplayName
+                  Items: |-
+                    =AuthorizedEmployees
+                  Required: |-
+                    =true
+                  Width: |-
+                    =320
+            - InitiateRequestDestinationLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Destination"
+                  Width: |-
+                    =Parent.Width
+            - InitiateRequestDestinationInput:
+                Control: ModernTextInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Destination"
+                  MaxLength: |-
+                    =100
+                  Placeholder: |-
+                    ="Type the destination"
+                  Required: |-
+                    =true
+                  Width: |-
+                    =320
+            # AB#590ca33f, ST-010 criterion 1: the request is saved for the chosen employee and the signed-in planner is recorded as initiator.
+            # The save checks the Travel Planner role again, so a hidden button is not the only control.
+            - InitiateRequestCreateButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Create request for the selected employee"
+                  Appearance: |-
+                    =ButtonAppearance.Primary
+                  DisplayMode: |-
+                    =If(HasRoleTravelPlanner, DisplayMode.Edit, DisplayMode.Disabled)
+                  OnSelect: |-
+                    =If(
+                        HasRoleTravelPlanner && !IsBlank(InitiateRequestEmployeeDropdown.Selected) && !IsBlank(Trim(InitiateRequestDestinationInput.Text)) && !IsEmpty(Filter(AuthorizedEmployees, Email = InitiateRequestEmployeeDropdown.Selected.Email)),
+                        Patch(CTT_Requests, Defaults(CTT_Requests), {RequestNumber: "REQ-" & Text(Now(), "yyyymmddhhmmss"), Status: "New", TravelerName: InitiateRequestEmployeeDropdown.Selected.DisplayName, TravelerEmail: InitiateRequestEmployeeDropdown.Selected.Email, InitiatedByName: User().FullName, InitiatedByEmail: User().Email, Destination: Trim(InitiateRequestDestinationInput.Text), SupervisorEmail: InitiateRequestEmployeeDropdown.Selected.SupervisorEmail, TaoEmail: InitiateRequestEmployeeDropdown.Selected.TaoEmail});
+                        If(IsEmpty(Errors(CTT_Requests)), Notify("Request created for the employee.", NotificationType.Success); Reset(InitiateRequestDestinationInput), Notify("Not saved. Try again.", NotificationType.Error)),
+                        Notify("Choose an employee who authorized you and enter a destination. Only a Travel Planner can start a request on behalf of an employee.", NotificationType.Error)
+                    )
+                  Text: |-
+                    ="Create request"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
+            - InitiateRequestBackButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Back to home"
+                  OnSelect: |-
+                    =Navigate(Screen1, ScreenTransition.None)
+                  Text: |-
+                    ="Back"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))

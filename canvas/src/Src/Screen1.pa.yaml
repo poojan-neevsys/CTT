@@ -60,6 +60,20 @@ Screens:
                           =CanOpenTravelAuthorization
                         Width: |-
                           =Max(96, 40 + 9 * Len(Self.Text))
+                  # AB#590ca33f, ST-010 criterion 1: only a Travel Planner sees the entry point for requests on behalf of employees.
+                  - InitiateRequestButton:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Start a request on behalf of an employee"
+                        OnSelect: |-
+                          =Navigate(InitiateRequestScreen, ScreenTransition.None)
+                        Text: |-
+                          ="Start request for employee"
+                        Visible: |-
+                          =HasRoleTravelPlanner
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))
             - ProfileContainer1:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
