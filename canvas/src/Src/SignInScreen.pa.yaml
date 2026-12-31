@@ -1,0 +1,78 @@
+# AB#590ca33f, ST-006 criteria 1 and 2: sign-in screen. Power Apps signs the user in with the
+# organizational (Microsoft 365 / Entra ID) account when the app opens. This screen shows the
+# signed-in account and grants access to the application only when that account is present.
+Screens:
+  SignInScreen:
+    Properties:
+      Fill: |-
+        =RGBA(255, 255, 255, 1)
+      LoadingSpinnerColor: |-
+        =RGBA(0, 120, 212, 1)
+    Children:
+      - SignInContainer:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: |-
+              =RGBA(245, 245, 245, 1)
+            Height: |-
+              =Parent.Height
+            LayoutAlignItems: |-
+              =LayoutAlignItems.Center
+            LayoutDirection: |-
+              =LayoutDirection.Vertical
+            LayoutGap: |-
+              =12
+            PaddingBottom: |-
+              =16
+            PaddingLeft: |-
+              =16
+            PaddingRight: |-
+              =16
+            PaddingTop: |-
+              =16
+            Width: |-
+              =Parent.Width
+          Children:
+            - SignInTitleText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="Sign in to the CTT application"
+                  Text: |-
+                    ="Sign in to the CTT application"
+                  Width: |-
+                    =Parent.Width
+            - SignInInstructionText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="Sign in with your NIH-approved organizational account. Demo build: use your Neevsys Microsoft 365 account."
+                  Text: |-
+                    ="Sign in with your NIH-approved organizational account. Demo build: use your Neevsys Microsoft 365 account."
+                  Width: |-
+                    =Parent.Width
+                  Wrap: |-
+                    =true
+            - SignedInAsText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="Signed in as " & User().Email
+                  Text: |-
+                    =If(IsSignedIn, "Signed in as " & User().Email, "No organizational account is signed in.")
+                  Width: |-
+                    =Parent.Width
+            - SignInContinueButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Continue to the CTT application"
+                  Appearance: |-
+                    =ButtonAppearance.Primary
+                  OnSelect: |-
+                    =If(IsSignedIn, Navigate(Screen1, ScreenTransition.None), Notify("Sign in with your organizational account to continue.", NotificationType.Error))
+                  Text: |-
+                    ="Continue"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
