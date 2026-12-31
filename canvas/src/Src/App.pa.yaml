@@ -9,9 +9,11 @@
 App:
   Properties:
     Formulas: |-
-      // AB#590ca33f, ST-002 criteria 1 and 2: the Employees list (CTT_Employees) is the only
+      =// AB#590ca33f, ST-002 criteria 1 and 2: the Employees list (CTT_Employees) is the only
       // source for employee, supervisor and Travel Authorizing Official information.
       // Columns: DisplayName, Email, Division, Branch, SupervisorEmail, TaoEmail, RoleName, IsActive.
       // Read people through this name only, so the source can change to NED later.
       EmployeeDirectory = CTT_Employees;
+      // AB#590ca33f, ST-003 criterion 1: only an active Timekeeper in the Employees list may mark a PSC-36 as posted to ITAS.
+      IsTimekeeper = !IsEmpty(Filter(EmployeeDirectory, Email = User().Email, RoleName = "Timekeeper", IsActive = true));
     Theme: =PowerAppsTheme
