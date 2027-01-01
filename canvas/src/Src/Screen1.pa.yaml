@@ -104,6 +104,20 @@ Screens:
                           =HasRoleBusinessAdministrator
                         Width: |-
                           =Max(96, 40 + 9 * Len(Self.Text))
+                  # AB#590ca33f, ST-045 criterion 1: only a Business Administrator sees the approval history entry point.
+                  - ApprovalHistoryButton:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Review the approval history of requests"
+                        OnSelect: |-
+                          =Navigate(ApprovalHistoryScreen, ScreenTransition.None)
+                        Text: |-
+                          ="Approval history"
+                        Visible: |-
+                          =HasRoleBusinessAdministrator
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))
             - ProfileContainer1:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout

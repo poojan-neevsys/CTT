@@ -6,8 +6,7 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- Open a returned request as its requestor, edit a field, choose Save draft, and confirm the value persists while the status remains Returned for Correction.
-- Resubmit that request and confirm it returns to New with an incremented CycleNumber and that its previous approval history remains available.
+- Open Approval history, select a request with approval activity, and confirm each row shows the approver, decision, date, and full comments; scroll to confirm older rows are reachable.
 
 ## Connect these SharePoint lists in Studio
 

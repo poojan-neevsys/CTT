@@ -1,0 +1,160 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+#
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+#
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+# AB#590ca33f, ST-045 criterion 1 (UR-034, BR-012, UAT-018): a Business Administrator reviews the complete approval history of a request. Each approval row shows approver, decision, date and comments, read from CTT_Approvals.
+# Assumption: the history is the list of CTT_Approvals rows for the request (RequestId = RequestNumber), sorted by decision date, with the cycle number shown so resubmitted cycles stay apart.
+Screens:
+  ApprovalHistoryScreen:
+    Properties:
+      Fill: |-
+        =RGBA(245, 245, 245, 1)
+      LoadingSpinnerColor: |-
+        =RGBA(0, 120, 212, 1)
+    Children:
+      - ApprovalHistoryContainer:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Height: |-
+              =Parent.Height
+            LayoutDirection: |-
+              =LayoutDirection.Vertical
+            LayoutGap: |-
+              =12
+            LayoutOverflowY: |-
+              =LayoutOverflow.Scroll
+            PaddingBottom: |-
+              =16
+            PaddingLeft: |-
+              =16
+            PaddingRight: |-
+              =16
+            PaddingTop: |-
+              =16
+            Width: |-
+              =Parent.Width
+          Children:
+            - ApprovalHistoryBackButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Back to home"
+                  OnSelect: |-
+                    =Navigate(Screen1, ScreenTransition.None)
+                  Text: |-
+                    ="Back"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
+            - ApprovalHistoryTitleText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Approval history"
+                  Width: |-
+                    =Parent.Width
+            - ApprovalHistoryNoAccessText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Only a Business Administrator can review the approval history."
+                  Visible: |-
+                    =!HasRoleBusinessAdministrator
+                  Width: |-
+                    =Parent.Width
+            - ApprovalHistoryRequestsText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Choose a request"
+                  Visible: |-
+                    =HasRoleBusinessAdministrator
+                  Width: |-
+                    =Parent.Width
+            # AB#590ca33f, ST-045 criterion 1: the administrator picks the request whose history is reviewed. Administrators see every request.
+            - ApprovalHistoryRequestGallery:
+                Control: Gallery
+                Variant: Vertical
+                Properties:
+                  AccessibleLabel: |-
+                    ="Requests"
+                  AlignInContainer: |-
+                    =AlignInContainer.Stretch
+                  Height: |-
+                    =200
+                  Items: |-
+                    =SortByColumns(Filter(CTT_Requests, HasRoleBusinessAdministrator), "RequestNumber", SortOrder.Ascending)
+                  TemplateSize: |-
+                    =48
+                  Visible: |-
+                    =HasRoleBusinessAdministrator
+                Children:
+                  - ApprovalHistoryRequestRowText:
+                      Control: ModernText
+                      Properties:
+                        Text: |-
+                          =ThisItem.RequestNumber & " - " & ThisItem.Destination & " (" & ThisItem.Status & ")"
+                        Width: |-
+                          =Parent.TemplateWidth - 144
+                  - ViewApprovalHistoryButton:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: |-
+                          ="View approval history for " & ThisItem.RequestNumber
+                        Appearance: |-
+                          =ButtonAppearance.Secondary
+                        OnSelect: |-
+                          =UpdateContext({SelectedHistoryRequestNumber: ThisItem.RequestNumber})
+                        Text: |-
+                          ="View history"
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))
+                        X: |-
+                          =Parent.TemplateWidth - Self.Width - 8
+            - ApprovalHistorySelectedText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Approval history for: " & Coalesce(SelectedHistoryRequestNumber, "no request selected")
+                  Width: |-
+                    =Parent.Width
+            - ApprovalHistoryColumnsText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Cycle | Approver | Decision | Date | Comments"
+                  Visible: |-
+                    =HasRoleBusinessAdministrator && !IsBlank(SelectedHistoryRequestNumber)
+                  Width: |-
+                    =Parent.Width
+            # AB#590ca33f, ST-045 criterion 1: each approval of the selected request shows approver, decision, date and comments, oldest first.
+            - ApprovalHistoryGallery:
+                Control: Gallery
+                Variant: Vertical
+                Properties:
+                  AccessibleLabel: |-
+                    ="Approval history rows"
+                  AlignInContainer: |-
+                    =AlignInContainer.Stretch
+                  Height: |-
+                    =320
+                  Items: |-
+                    =SortByColumns(Filter(CTT_Approvals, RequestId = SelectedHistoryRequestNumber), "DecisionDate", SortOrder.Ascending)
+                  TemplateSize: |-
+                    =64
+                  Visible: |-
+                    =HasRoleBusinessAdministrator && !IsBlank(SelectedHistoryRequestNumber)
+                Children:
+                  - ApprovalHistoryRowText:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Cycle " & Text(Coalesce(ThisItem.CycleNumber, 1)) & ", approver " & ThisItem.ApproverName & " (" & ThisItem.ApproverEmail & "), decision " & ThisItem.Decision & ", " & Text(ThisItem.DecisionDate, "mm/dd/yyyy hh:mm") & ", comments: " & Coalesce(ThisItem.Comments, "none")
+                        Text: |-
+                          ="Cycle " & Text(Coalesce(ThisItem.CycleNumber, 1)) & " | Approver: " & ThisItem.ApproverName & " (" & ThisItem.ApproverEmail & ") | Decision: " & ThisItem.Decision & " | Date: " & Text(ThisItem.DecisionDate, "mm/dd/yyyy hh:mm") & " | Comments: " & Coalesce(ThisItem.Comments, "none")
+                        Width: |-
+                          =Parent.TemplateWidth - 16
