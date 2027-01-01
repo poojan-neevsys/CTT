@@ -6,7 +6,7 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- Open InitiateRequestScreen and confirm the request-for radio visibly offers “For myself” and “On behalf of an employee” and allows selecting either option.
+- Open the pre-travel request screen, scroll to the submission area, and confirm the eligibility heading and full requirements are visible before the Save request button.
 
 ## Connect these SharePoint lists in Studio
 
