@@ -6,7 +6,9 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- On Psc36Screen, click Start PSC-36 with no Pay Period Ending date and confirm the field error appears; with a valid date and request CTTE, confirm the displayed CTTE is numeric.
+- Open a PSC-36 for a traveler with directory information and confirm Employee Name, Division, and Branch show the associated values.
+- As a non-Business Administrator, open a PSC-36 and confirm Division and Branch are read-only; as an active Business Administrator, confirm both are editable.
+- As an active Business Administrator, change Division and Branch and start the PSC-36; confirm the saved PSC-36 contains the edited values.
 
 ## Connect these SharePoint lists in Studio
 
