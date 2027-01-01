@@ -6,8 +6,8 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- Leave the comment blank and click Reject, then Return for correction: each should show an error and leave the action incomplete.
-- Enter a comment and click Reject, then test Return for correction on a separate eligible request: each should complete, with the comment saved in the approval record.
+- Open a Returned for Correction request as its traveler, edit a field, save the draft, and confirm the value persists while the status remains Returned for Correction.
+- Resubmit a returned request and confirm a new approval cycle is triggered and the prior history remains visible; also check the behavior when a notification or history write fails.
 
 ## Connect these SharePoint lists in Studio
 
