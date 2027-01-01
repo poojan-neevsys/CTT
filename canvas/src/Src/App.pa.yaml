@@ -9,7 +9,8 @@
 App:
   Properties:
     Formulas: |-
-      =// AB#590ca33f, ST-002 criteria 1 and 2: the Employees list (CTT_Employees) is the only
+      =// AB#590ca33f, ST-019 criterion 1: all stored data is read and written through the app's approved SharePoint Online connections (CTT_ lists in the data connections), under the signed-in user's identity. No other connector or data source is used.
+      // AB#590ca33f, ST-002 criteria 1 and 2: the Employees list (CTT_Employees) is the only
       // source for employee, supervisor and Travel Authorizing Official information.
       // Columns: DisplayName, Email, Division, Branch, SupervisorEmail, TaoEmail, RoleName, IsActive.
       // Read people through this name only, so the source can change to NED later.

@@ -64,6 +64,9 @@ Screens:
                     ="Accept number"
                   Width: |-
                     =Max(96, 40 + 9 * Len(Self.Text))
+            # AB#590ca33f, ST-019 criterion 2: approved forms are listed only for requests the user may view.
+            # Users with an additional-access role (CanViewAllRequests in App.pa.yaml) see all of them; everyone else sees
+            # only forms whose request (CTT_Requests.RequestNumber = CTT_Documents.RequestId) names the signed-in user as traveler.
             # AB#590ca33f, ST-004 criterion 2: the approved form is downloaded only.
             # Download saves the file to the user's device. Nothing is patched to
             # CTT_Requests or CTT_Documents here, so the file is not attached to any Travel Authorization.
@@ -85,7 +88,7 @@ Screens:
                   Height: |-
                     =320
                   Items: |-
-                    =Filter(CTT_Documents, DocumentType = "ApprovedForm")
+                    =Filter(CTT_Documents, DocumentType = "ApprovedForm" && IsSignedIn && (CanViewAllRequests || !IsEmpty(Filter(CTT_Requests, RequestNumber = RequestId, TravelerEmail = User().Email))))
                   TemplateSize: |-
                     =48
                 Children:
@@ -103,8 +106,13 @@ Screens:
                           ="Download approved form " & ThisItem.DocumentReference
                         Appearance: |-
                           =ButtonAppearance.Secondary
+                        # AB#590ca33f, ST-019 criterion 2: the check is repeated when the button is pressed, so a form the user may not view is never downloaded.
                         OnSelect: |-
-                          =Download(ThisItem.DocumentReference)
+                          =If(
+                              IsSignedIn && (CanViewAllRequests || !IsEmpty(Filter(CTT_Requests, RequestNumber = ThisItem.RequestId, TravelerEmail = User().Email))),
+                              Download(ThisItem.DocumentReference),
+                              Notify("You are not authorized to download this form.", NotificationType.Error)
+                          )
                         Text: |-
                           ="Download approved form"
                         Width: |-
