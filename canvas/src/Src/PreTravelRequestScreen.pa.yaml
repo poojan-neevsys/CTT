@@ -1,0 +1,394 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+#
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+#
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  PreTravelRequestScreen:
+    Properties:
+      Fill: |-
+        =RGBA(255, 255, 255, 1)
+      LoadingSpinnerColor: |-
+        =RGBA(0, 120, 212, 1)
+      # AB#590ca33f, ST-021 criterion 1: the CTT Request ID is set by the system when the form opens; the user cannot type it.
+      OnVisible: |-
+        =Set(PreTravelRequestNumber, "REQ-" & Text(Now(), "yyyymmddhhmmss") & "-" & Upper(Substitute(GUID(), "-", "")))
+    Children:
+      - PreTravelBody:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: |-
+              =RGBA(245, 245, 245, 1)
+            Height: |-
+              =Parent.Height
+            LayoutAlignItems: |-
+              =LayoutAlignItems.Stretch
+            LayoutDirection: |-
+              =LayoutDirection.Vertical
+            LayoutGap: |-
+              =12
+            LayoutOverflowY: |-
+              =LayoutOverflow.Scroll
+            PaddingBottom: |-
+              =16
+            PaddingLeft: |-
+              =16
+            PaddingRight: |-
+              =16
+            PaddingTop: |-
+              =16
+            Width: |-
+              =Parent.Width
+          Children:
+            - PreTravelHeaderText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Create a pre-travel CTT request"
+                  Width: |-
+                    =Parent.Width
+            # AB#590ca33f, ST-021 criterion 1: read-only values set by the system.
+            - PreTravelRequestIdLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="CTT Request ID"
+                  Width: |-
+                    =Parent.Width
+            - PreTravelRequestIdText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="CTT Request ID (read-only)"
+                  Text: |-
+                    =PreTravelRequestNumber
+                  Width: |-
+                    =Parent.Width
+            - PreTravelInitiatedByLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Request Initiated By"
+                  Width: |-
+                    =Parent.Width
+            - PreTravelInitiatedByText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="Request Initiated By (read-only)"
+                  Text: |-
+                    =User().FullName
+                  Width: |-
+                    =Parent.Width
+            # AB#590ca33f, ST-021 criterion 2: Traveler's Name is a required searchable dropdown.
+            # AB#590ca33f, ST-021 criterion 5: the employee's own Employees row is selected when the form opens.
+            - PreTravelTravelerLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Traveler's Name"
+                  Width: |-
+                    =Parent.Width
+            - PreTravelTravelerDropdown:
+                Control: ModernCombobox
+                Properties:
+                  AccessibleLabel: |-
+                    ="Traveler's Name"
+                  DefaultSelectedItems: |-
+                    =If(IsBlank(CurrentEmployee), Table(), Table(CurrentEmployee))
+                  IsSearchable: |-
+                    =true
+                  ItemDisplayText: |-
+                    =ThisItem.DisplayName
+                  Items: |-
+                    =Filter(EmployeeDirectory, IsActive = true)
+                  Required: |-
+                    =true
+                  Width: |-
+                    =320
+            # AB#590ca33f, ST-021 criterion 2: Travel Authorization # is a text field. Assumption: it is optional on this form, because the story does not say which cases require it.
+            - PreTravelAuthNumberLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Travel Authorization #"
+                  Width: |-
+                    =Parent.Width
+            - PreTravelAuthNumberInput:
+                Control: ModernTextInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Travel Authorization #"
+                  MaxLength: |-
+                    =50
+                  Placeholder: |-
+                    ="Type the Travel Authorization number"
+                  Width: |-
+                    =320
+            - PreTravelDestinationLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Destination"
+                  Width: |-
+                    =Parent.Width
+            - PreTravelDestinationInput:
+                Control: ModernTextInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Destination"
+                  MaxLength: |-
+                    =100
+                  Placeholder: |-
+                    ="Type the destination"
+                  Required: |-
+                    =true
+                  Width: |-
+                    =320
+            - PreTravelTourOfDutyLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Tour of Duty"
+                  Width: |-
+                    =Parent.Width
+            - PreTravelTourOfDutyInput:
+                Control: ModernTextInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Tour of Duty"
+                  MaxLength: |-
+                    =100
+                  Placeholder: |-
+                    ="Type the tour of duty"
+                  Required: |-
+                    =true
+                  Width: |-
+                    =320
+            # AB#590ca33f, ST-021 criterion 2: Trip Start Date and Trip End Date are required date pickers (required is checked on save).
+            - PreTravelStartDateLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Trip Start Date"
+                  Width: |-
+                    =Parent.Width
+            - PreTravelStartDatePicker:
+                Control: ModernDatePicker
+                Properties:
+                  AccessibleLabel: |-
+                    ="Trip Start Date"
+                  Placeholder: |-
+                    ="Select the trip start date"
+                  Width: |-
+                    =320
+            - PreTravelEndDateLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Trip End Date"
+                  Width: |-
+                    =Parent.Width
+            # AB#590ca33f, ST-021 criterion 3 and BR-005 / UAT-004: the trip end date cannot be before the trip start date. The field is marked in error and a message is shown.
+            - PreTravelEndDatePicker:
+                Control: ModernDatePicker
+                Properties:
+                  AccessibleLabel: |-
+                    ="Trip End Date"
+                  Placeholder: |-
+                    ="Select the trip end date"
+                  ValidationState: |-
+                    =If(!IsBlank(PreTravelStartDatePicker.SelectedDate) && !IsBlank(PreTravelEndDatePicker.SelectedDate) && PreTravelEndDatePicker.SelectedDate < PreTravelStartDatePicker.SelectedDate, ValidationState.Error, ValidationState.None)
+                  Width: |-
+                    =320
+            - PreTravelDateErrorText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="Trip End Date cannot be before Trip Start Date."
+                  Color: |-
+                    =RGBA(196, 49, 75, 1)
+                  Text: |-
+                    ="Trip End Date cannot be before Trip Start Date."
+                  Visible: |-
+                    =!IsBlank(PreTravelStartDatePicker.SelectedDate) && !IsBlank(PreTravelEndDatePicker.SelectedDate) && PreTravelEndDatePicker.SelectedDate < PreTravelStartDatePicker.SelectedDate
+                  Width: |-
+                    =Parent.Width
+            # AB#590ca33f, ST-021 criterion 2: Depart From and Return To are each a required choice of Residence or Worksite.
+            - PreTravelDepartFromLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Depart From"
+                  Width: |-
+                    =Parent.Width
+            - PreTravelDepartFromRadio:
+                Control: ModernRadio
+                Properties:
+                  AccessibleLabel: |-
+                    ="Depart From"
+                  ItemDisplayText: |-
+                    =ThisItem.Value
+                  Items: |-
+                    =Table({Value: "Residence"}, {Value: "Worksite"})
+                  Layout: |-
+                    =OptionLayout.Horizontal
+                  Required: |-
+                    =true
+                  Width: |-
+                    =320
+            - PreTravelReturnToLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Return To"
+                  Width: |-
+                    =Parent.Width
+            - PreTravelReturnToRadio:
+                Control: ModernRadio
+                Properties:
+                  AccessibleLabel: |-
+                    ="Return To"
+                  ItemDisplayText: |-
+                    =ThisItem.Value
+                  Items: |-
+                    =Table({Value: "Residence"}, {Value: "Worksite"})
+                  Layout: |-
+                    =OptionLayout.Horizontal
+                  Required: |-
+                    =true
+                  Width: |-
+                    =320
+            # AB#590ca33f, ST-021 criterion 2: Name of Timekeeper is a searchable dropdown (optional).
+            - PreTravelTimekeeperLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Name of Timekeeper"
+                  Width: |-
+                    =Parent.Width
+            - PreTravelTimekeeperDropdown:
+                Control: ModernCombobox
+                Properties:
+                  AccessibleLabel: |-
+                    ="Name of Timekeeper"
+                  IsSearchable: |-
+                    =true
+                  ItemDisplayText: |-
+                    =ThisItem.DisplayName
+                  Items: |-
+                    =Filter(EmployeeDirectory, IsActive = true, RoleName = "Timekeeper")
+                  Width: |-
+                    =320
+            # AB#590ca33f, ST-021 criterion 4: Date Posted to ITAS is not required at submission.
+            - PreTravelPostedToItasLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Date Posted to ITAS"
+                  Width: |-
+                    =Parent.Width
+            - PreTravelPostedToItasDatePicker:
+                Control: ModernDatePicker
+                Properties:
+                  AccessibleLabel: |-
+                    ="Date Posted to ITAS (optional)"
+                  Placeholder: |-
+                    ="Select the date posted to ITAS"
+                  Width: |-
+                    =320
+            # AB#590ca33f, ST-021 criterion 2: Supervisor and Travel Authorizing Official are required searchable dropdowns.
+            # Assumption: both list the active rows of the Employees list, because the story does not name a source for them.
+            - PreTravelSupervisorLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Supervisor"
+                  Width: |-
+                    =Parent.Width
+            - PreTravelSupervisorDropdown:
+                Control: ModernCombobox
+                Properties:
+                  AccessibleLabel: |-
+                    ="Supervisor"
+                  IsSearchable: |-
+                    =true
+                  ItemDisplayText: |-
+                    =ThisItem.DisplayName
+                  Items: |-
+                    =Filter(EmployeeDirectory, IsActive = true)
+                  Required: |-
+                    =true
+                  Width: |-
+                    =320
+            - PreTravelTaoLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Travel Authorizing Official"
+                  Width: |-
+                    =Parent.Width
+            - PreTravelTaoDropdown:
+                Control: ModernCombobox
+                Properties:
+                  AccessibleLabel: |-
+                    ="Travel Authorizing Official"
+                  IsSearchable: |-
+                    =true
+                  ItemDisplayText: |-
+                    =ThisItem.DisplayName
+                  Items: |-
+                    =Filter(EmployeeDirectory, IsActive = true)
+                  Required: |-
+                    =true
+                  Width: |-
+                    =320
+            # AB#590ca33f, ST-021 criteria 2, 3 and 5: the save checks the employee role and the required fields, refuses an end date before the start date,
+            # fills the employee information from the selected Employees row, and saves the request. The role is checked again here, not only by the hidden button.
+            - PreTravelSaveButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Save pre-travel request"
+                  Appearance: |-
+                    =ButtonAppearance.Primary
+                  DisplayMode: |-
+                    =If(HasRoleEmployee && IsSignedIn, DisplayMode.Edit, DisplayMode.Disabled)
+                  OnSelect: |-
+                    =If(
+                        !(HasRoleEmployee && IsSignedIn),
+                        Notify("Only an Employee can create a pre-travel request.", NotificationType.Error),
+                        If(
+                            IsBlank(CurrentEmployee) || IsBlank(PreTravelTravelerDropdown.Selected) || Text(PreTravelTravelerDropdown.Selected.ID) <> Text(CurrentEmployee.ID),
+                            Notify("Traveler's Name must be the signed-in employee.", NotificationType.Error),
+                            If(
+                            IsBlank(Trim(PreTravelDestinationInput.Text)) || IsBlank(Trim(PreTravelTourOfDutyInput.Text)) || IsBlank(PreTravelStartDatePicker.SelectedDate) || IsBlank(PreTravelEndDatePicker.SelectedDate) || IsBlank(PreTravelDepartFromRadio.Selected) || IsBlank(PreTravelReturnToRadio.Selected) || IsBlank(PreTravelSupervisorDropdown.Selected) || IsBlank(PreTravelTaoDropdown.Selected),
+                            Notify("Complete all required fields.", NotificationType.Error),
+                            If(
+                                PreTravelEndDatePicker.SelectedDate < PreTravelStartDatePicker.SelectedDate,
+                                Notify("Trip End Date cannot be before Trip Start Date.", NotificationType.Error),
+                                Patch(CTT_Requests, Defaults(CTT_Requests), {RequestNumber: PreTravelRequestNumber, Status: "New", TravelerName: PreTravelTravelerDropdown.Selected.DisplayName, TravelerEmail: PreTravelTravelerDropdown.Selected.Email, EmployeeId: Text(PreTravelTravelerDropdown.Selected.ID), InitiatedByName: User().FullName, InitiatedByEmail: User().Email, TravelAuthorizationNumber: Trim(PreTravelAuthNumberInput.Text), Destination: Trim(PreTravelDestinationInput.Text), TourOfDuty: Trim(PreTravelTourOfDutyInput.Text), DepartureDate: PreTravelStartDatePicker.SelectedDate, ReturnDate: PreTravelEndDatePicker.SelectedDate, DepartFrom: PreTravelDepartFromRadio.Selected.Value, ReturnTo: PreTravelReturnToRadio.Selected.Value, TimekeeperName: PreTravelTimekeeperDropdown.Selected.DisplayName, TimekeeperEmail: PreTravelTimekeeperDropdown.Selected.Email, DatePostedToItas: PreTravelPostedToItasDatePicker.SelectedDate, SupervisorEmail: PreTravelSupervisorDropdown.Selected.Email, TaoEmail: PreTravelTaoDropdown.Selected.Email, CreatedBy: User().Email, CreatedDate: Now(), ModifiedBy: User().Email, ModifiedDate: Now()});
+                                If(IsEmpty(Errors(CTT_Requests)), Notify("Pre-travel request saved.", NotificationType.Success); Set(PreTravelRequestNumber, "REQ-" & Text(Now(), "yyyymmddhhmmss") & "-" & Upper(Substitute(GUID(), "-", ""))); Reset(PreTravelAuthNumberInput); Reset(PreTravelDestinationInput); Reset(PreTravelTourOfDutyInput); Reset(PreTravelStartDatePicker); Reset(PreTravelEndDatePicker); Reset(PreTravelDepartFromRadio); Reset(PreTravelReturnToRadio); Reset(PreTravelTimekeeperDropdown); Reset(PreTravelPostedToItasDatePicker); Reset(PreTravelSupervisorDropdown); Reset(PreTravelTaoDropdown), Notify("Not saved. Try again.", NotificationType.Error))
+                            )
+                            )
+                        )
+                    )
+                  Text: |-
+                    ="Save request"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
+            - PreTravelBackButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Back to home"
+                  OnSelect: |-
+                    =Navigate(Screen1, ScreenTransition.None)
+                  Text: |-
+                    ="Back"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))

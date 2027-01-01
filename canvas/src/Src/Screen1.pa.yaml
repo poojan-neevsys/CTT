@@ -60,6 +60,20 @@ Screens:
                           =CanOpenTravelAuthorization
                         Width: |-
                           =Max(96, 40 + 9 * Len(Self.Text))
+                  # AB#590ca33f, ST-021 criterion 5: an Employee opens the form for a new pre-travel CTT request.
+                  - PreTravelRequestButton:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Create a pre-travel CTT request"
+                        OnSelect: |-
+                          =Navigate(PreTravelRequestScreen, ScreenTransition.None)
+                        Text: |-
+                          ="New pre-travel request"
+                        Visible: |-
+                          =HasRoleEmployee
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))
                   # AB#590ca33f, ST-010 criterion 1: only a Travel Planner sees the entry point for requests on behalf of employees.
                   - InitiateRequestButton:
                       Control: ModernButton

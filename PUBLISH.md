@@ -2,6 +2,16 @@
 
 Written by nCode for this change. Every step names the Microsoft page it follows.
 
+## Verify in Studio
+
+Play the app in Power Apps Studio and check each of these:
+
+- AC1: open the new request form and confirm the generated CTT Request ID and signed-in user's name appear as read-only values.
+- AC2: confirm the traveler, supervisor, and TAO controls are searchable, required fields prevent saving when blank, both radio controls offer Residence and Worksite, and the date controls work.
+- AC3: enter an end date before the start date and confirm the validation message appears and saving is blocked.
+- AC4: complete the required fields but leave Date Posted to ITAS blank; confirm the request saves.
+- AC5: as an Employee, save a valid request and confirm the success notification appears and the saved request contains the signed-in employee's information.
+
 ## Connect these SharePoint lists in Studio
 
 This change uses lists the app is not connected to. After importing the app, open Data > Add data > SharePoint, choose the site and add each one. Until then the formulas that use them show errors:
