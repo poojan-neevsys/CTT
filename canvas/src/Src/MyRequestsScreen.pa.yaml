@@ -56,9 +56,9 @@ Screens:
                       Control: ModernText
                       Properties:
                         Text: |-
-                          =ThisItem.RequestNumber & " - " & ThisItem.Destination
+                          =ThisItem.RequestNumber & " - " & ThisItem.Destination & If(ThisItem.Status = "Draft", " (Draft)", "")
                         Width: |-
-                          =Parent.TemplateWidth - 130
+                          =Parent.TemplateWidth - 240
                   # AB#590ca33f, ST-009 criterion 2: opening another person's request is denied unless the user has additional access.
                   - OpenMyRequestButton:
                       Control: ModernButton
@@ -79,6 +79,29 @@ Screens:
                           =Max(96, 40 + 9 * Len(Self.Text))
                         X: |-
                           =Parent.TemplateWidth - Self.Width - 8
+                  # AB#590ca33f, ST-025 criterion 2: the signed-in Employee resumes their own draft. The draft opens in the pre-travel request form with its saved values.
+                  - ContinueDraftButton:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Continue draft " & ThisItem.RequestNumber
+                        Appearance: |-
+                          =ButtonAppearance.Primary
+                        OnSelect: |-
+                          =If(
+                              HasRoleEmployee && ThisItem.TravelerEmail = User().Email,
+                              Set(DraftToResume, ThisItem);
+                              Navigate(PreTravelRequestScreen, ScreenTransition.None),
+                              Notify("Only the Employee who saved this draft can continue it.", NotificationType.Error)
+                          )
+                        Text: |-
+                          ="Continue"
+                        Visible: |-
+                          =ThisItem.Status = "Draft" && ThisItem.TravelerEmail = User().Email
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))
+                        X: |-
+                          =Parent.TemplateWidth - Self.Width - 104 - 8
             - SelectedRequestText:
                 Control: ModernText
                 Properties:

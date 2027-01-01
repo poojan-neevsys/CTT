@@ -6,8 +6,8 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- Leave the eligibility checkbox unchecked, complete the other required fields, and select Save request; confirm submission is prevented and an error notification appears.
-- Select the eligibility checkbox, complete the other required fields, and select Save request; confirm the request is saved and a success notification appears.
+- On the pre-travel form, leave required fields incomplete and select Save draft; verify a success notification appears and the saved row is marked Draft in My CTT requests.
+- Select Continue on an owned draft; verify the form opens with its saved values and can be edited.
 
 ## Connect these SharePoint lists in Studio
 
