@@ -74,6 +74,60 @@ Screens:
                     =Psc36Request.RequestNumber
                   Width: |-
                     =Parent.Width
+            # AB#590ca33f, ST-051 criterion 1: Employee Name is filled in from the associated request's traveler.
+            - Psc36EmployeeNameLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Employee Name"
+                  Width: |-
+                    =Parent.Width
+            - Psc36EmployeeNameText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="Employee Name " & Psc36Request.TravelerName
+                  Text: |-
+                    =Psc36Request.TravelerName
+                  Width: |-
+                    =Parent.Width
+            # AB#590ca33f, ST-051 criteria 1 to 3: Division and Branch are filled in from the Employees list. Only an authorized user can edit them (CanEditDivisionBranch); others see them read-only.
+            - DivisionLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Division"
+                  Width: |-
+                    =Parent.Width
+            - DivisionInput:
+                Control: ModernTextInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Division"
+                  Default: |-
+                    =LookUp(EmployeeDirectory, Email = Psc36Request.TravelerEmail).Division
+                  DisplayMode: |-
+                    =If(CanEditDivisionBranch, DisplayMode.Edit, DisplayMode.View)
+                  Width: |-
+                    =320
+            - BranchLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Branch"
+                  Width: |-
+                    =Parent.Width
+            - BranchInput:
+                Control: ModernTextInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Branch"
+                  Default: |-
+                    =LookUp(EmployeeDirectory, Email = Psc36Request.TravelerEmail).Branch
+                  DisplayMode: |-
+                    =If(CanEditDivisionBranch, DisplayMode.Edit, DisplayMode.View)
+                  Width: |-
+                    =320
             # AB#590ca33f, ST-050 criterion 2: Pay Period Ending is a required date picker.
             - PayPeriodEndLabel:
                 Control: ModernText
@@ -139,7 +193,7 @@ Screens:
                         Notify("Enter the Pay Period Ending date.", NotificationType.Error),
                         IsBlank(Psc36Request.EstimatedMinutes),
                         Notify("CTTE cannot be calculated for this request.", NotificationType.Error),
-                        Patch(CTT_PSC36, Defaults(CTT_PSC36), {PSC36Number: Psc36RecordId, RequestId: Psc36Request.RequestNumber, EmployeeName: Psc36Request.TravelerName, EmployeeEmail: Psc36Request.TravelerEmail, PayPeriodEnd: PayPeriodEndPicker.SelectedDate, TotalMinutes: Psc36Request.EstimatedMinutes, Status: "Draft"});
+                        Patch(CTT_PSC36, Defaults(CTT_PSC36), {PSC36Number: Psc36RecordId, RequestId: Psc36Request.RequestNumber, EmployeeName: Psc36Request.TravelerName, EmployeeEmail: Psc36Request.TravelerEmail, Division: If(CanEditDivisionBranch, Trim(DivisionInput.Text), LookUp(EmployeeDirectory, Email = Psc36Request.TravelerEmail).Division), Branch: If(CanEditDivisionBranch, Trim(BranchInput.Text), LookUp(EmployeeDirectory, Email = Psc36Request.TravelerEmail).Branch), PayPeriodEnd: PayPeriodEndPicker.SelectedDate, TotalMinutes: Psc36Request.EstimatedMinutes, Status: "Draft"});
                         If(IsEmpty(Errors(CTT_PSC36)), Set(Psc36Saved, true); Notify("PSC-36 started.", NotificationType.Success), Notify("Not saved. Try again.", NotificationType.Error))
                     )
                   Text: |-

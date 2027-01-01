@@ -37,6 +37,8 @@ App:
       CurrentEmployee = LookUp(EmployeeDirectory, Email = User().Email);
       // AB#590ca33f, ST-009 criteria 1 and 2 (assumption: the story does not name the additional-access roles): these roles may view every CTT request. Everyone else sees only requests where they are the traveler.
       CanViewAllRequests = HasRoleBusinessAdministrator || HasRoleTechnicalAdministrator || HasRoleTravelAuthorizingOfficial;
+      // AB#590ca33f, ST-051 criteria 2 and 3 (UR-040, UAT-010) (assumption: the story does not name the authorized role): only a signed-in, active Business Administrator may edit Division and Branch on a PSC-36. Everyone else sees them read-only.
+      CanEditDivisionBranch = IsSignedIn && HasRoleBusinessAdministrator;
       // AB#590ca33f, ST-010 criterion 1 (assumption: the story does not name the authorization source): an employee authorizes a Travel Planner through an active row in CTT_TravelPlannerAuthorizations (EmployeeEmail, PlannerEmail, IsActive).
       // PlannerAuthorizations are the active rows that name the signed-in user as planner. AuthorizedEmployees are the active employees who authorized that planner.
       PlannerAuthorizations = Filter(CTT_TravelPlannerAuthorizations, PlannerEmail = User().Email, IsActive = true);
