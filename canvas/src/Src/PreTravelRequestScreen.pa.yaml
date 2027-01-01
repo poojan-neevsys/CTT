@@ -369,6 +369,15 @@ Screens:
                     ="Before you submit, the request must meet these requirements:" & Char(10) & "- You must be signed in as an Employee." & Char(10) & "- Traveler's Name must be you, the signed-in employee." & Char(10) & "- Destination, Tour of Duty, Trip Start Date, Trip End Date, Depart From, Return To, Supervisor and Travel Authorizing Official are required." & Char(10) & "- Trip End Date cannot be before Trip Start Date." & Char(10) & "- Travel Authorization # and Date Posted to ITAS are optional."
                   Width: |-
                     =Parent.Width
+            # AB#590ca33f, ST-024 criterion 1 and 2 (UR-011, BR-001, UAT-003): the eligibility acknowledgment is a required checkbox.
+            # The save is refused while it is not selected (see PreTravelSaveButton OnSelect).
+            - PreTravelEligibilityCheckbox:
+                Control: ModernCheckbox
+                Properties:
+                  AccessibleLabel: |-
+                    ="CTT eligibility acknowledgment (required)"
+                  Label: |-
+                    ="I acknowledge that the employee and proposed travel meet CTT eligibility requirements."
             # AB#590ca33f, ST-021 criteria 2, 3 and 5: the save checks the employee role and the required fields, refuses an end date before the start date,
             # fills the employee information from the selected Employees row, and saves the request. The role is checked again here, not only by the hidden button.
             - PreTravelSaveButton:
@@ -385,6 +394,9 @@ Screens:
                         !(HasRoleEmployee && IsSignedIn),
                         Notify("Only an Employee can create a pre-travel request.", NotificationType.Error),
                         If(
+                            !PreTravelEligibilityCheckbox.Checked,
+                            Notify("Select the CTT eligibility acknowledgment before you save.", NotificationType.Error),
+                        If(
                             IsBlank(CurrentEmployee) || IsBlank(PreTravelTravelerDropdown.Selected) || Text(PreTravelTravelerDropdown.Selected.ID) <> Text(CurrentEmployee.ID),
                             Notify("Traveler's Name must be the signed-in employee.", NotificationType.Error),
                             If(
@@ -397,6 +409,7 @@ Screens:
                                 If(IsEmpty(Errors(CTT_Requests)), Notify("Pre-travel request saved.", NotificationType.Success); Set(PreTravelRequestNumber, "REQ-" & Text(Now(), "yyyymmddhhmmss") & "-" & Upper(Substitute(GUID(), "-", ""))); Reset(PreTravelAuthNumberInput); Reset(PreTravelDestinationInput); Reset(PreTravelTourOfDutyInput); Reset(PreTravelStartDatePicker); Reset(PreTravelEndDatePicker); Reset(PreTravelDepartFromRadio); Reset(PreTravelReturnToRadio); Reset(PreTravelTimekeeperDropdown); Reset(PreTravelPostedToItasDatePicker); Reset(PreTravelSupervisorDropdown); Reset(PreTravelTaoDropdown), Notify("Not saved. Try again.", NotificationType.Error))
                             )
                             )
+                        )
                         )
                     )
                   Text: |-
