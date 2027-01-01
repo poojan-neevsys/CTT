@@ -6,8 +6,7 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- enter a start date and a later end date with valid times, then save; the record should save and the displayed duration should span the dates.
-- enter valid start and end UTC offsets with dates and times whose UTC-adjusted end is later; the record should save with the adjusted duration displayed.
+- Enter a valid travel interval with creditable time not divisible by 15, save, and confirm the recorded CreditableMinutes is a multiple of 15.
 
 ## Connect these SharePoint lists in Studio
 
