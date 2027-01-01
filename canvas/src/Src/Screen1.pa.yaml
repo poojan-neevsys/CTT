@@ -67,7 +67,9 @@ Screens:
                         AccessibleLabel: |-
                           ="Create a pre-travel CTT request"
                         OnSelect: |-
-                          =Navigate(PreTravelRequestScreen, ScreenTransition.None)
+                          =// AB#590ca33f, ST-025 criterion 2: a new request starts empty, so any earlier draft selection is cleared first.
+                          Set(DraftToResume, Blank());
+                          Navigate(PreTravelRequestScreen, ScreenTransition.None)
                         Text: |-
                           ="New pre-travel request"
                         Visible: |-
