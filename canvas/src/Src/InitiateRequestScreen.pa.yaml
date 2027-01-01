@@ -37,6 +37,30 @@ Screens:
                     ="Start a request on behalf of an employee"
                   Width: |-
                     =Parent.Width
+            # AB#590ca33f, ST-022 criterion 1: the request-for choice offers "For myself" and "On behalf of an employee" (UR-009).
+            # Assumption: the choice is shown here only; the save logic is unchanged by this criterion.
+            - InitiateRequestForLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Request for"
+                  Width: |-
+                    =Parent.Width
+            - InitiateRequestForRadio:
+                Control: ModernRadio
+                Properties:
+                  AccessibleLabel: |-
+                    ="Request for"
+                  ItemDisplayText: |-
+                    =ThisItem.Value
+                  Items: |-
+                    =Table({Value: "For myself"}, {Value: "On behalf of an employee"})
+                  Layout: |-
+                    =OptionLayout.Vertical
+                  Required: |-
+                    =true
+                  Width: |-
+                    =320
             - InitiateRequestEmployeeLabel:
                 Control: ModernText
                 Properties:
