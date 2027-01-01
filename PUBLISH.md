@@ -6,11 +6,7 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- AC1: open the new request form and confirm the generated CTT Request ID and signed-in user's name appear as read-only values.
-- AC2: confirm the traveler, supervisor, and TAO controls are searchable, required fields prevent saving when blank, both radio controls offer Residence and Worksite, and the date controls work.
-- AC3: enter an end date before the start date and confirm the validation message appears and saving is blocked.
-- AC4: complete the required fields but leave Date Posted to ITAS blank; confirm the request saves.
-- AC5: as an Employee, save a valid request and confirm the success notification appears and the saved request contains the signed-in employee's information.
+- Open InitiateRequestScreen and confirm the request-for radio visibly offers “For myself” and “On behalf of an employee” and allows selecting either option.
 
 ## Connect these SharePoint lists in Studio
 
