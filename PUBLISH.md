@@ -2,6 +2,13 @@
 
 Written by nCode for this change. Every step names the Microsoft page it follows.
 
+## Verify in Studio
+
+Play the app in Power Apps Studio and check each of these:
+
+- Open the table from PSC-36 and confirm it shows 14 consecutive dates from Sunday through the following Saturday, with CTTE shown for each day.
+- Enter valid start and end times for days in both weeks; confirm the daily hours and week and pay-period totals update.
+
 ## Connect these SharePoint lists in Studio
 
 This change uses lists the app is not connected to. After importing the app, open Data > Add data > SharePoint, choose the site and add each one. Until then the formulas that use them show errors:

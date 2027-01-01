@@ -430,6 +430,18 @@ Screens:
                     ="Estimated: " & If(IsBlank(Psc36Request.EstimatedMinutes), "Not available", Text(Psc36Request.EstimatedMinutes / 60, "0.00") & " hours") & " | Actual: " & Text(Psc36ActualMinutes / 60, "0.00") & " hours"
                   Width: |-
                     =Parent.Width
+            # AB#590ca33f, ST-056 criterion 1: the daily reporting table for this CTT transaction (opens with CTTE as the daily type).
+            - OpenDailyReportingButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Open daily reporting table"
+                  OnSelect: |-
+                    =Navigate(DailyReportingScreen, ScreenTransition.None)
+                  Text: |-
+                    ="Daily reporting table"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
             - BackToMyRequestsFromPsc36Button:
                 Control: ModernButton
                 Properties:

@@ -18,3 +18,4 @@ EditorState:
     - EstimatedTravelScreen
     - ManageUsersScreen
     - ApprovalHistoryScreen
+    - DailyReportingScreen

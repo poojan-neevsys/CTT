@@ -1,0 +1,238 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+#
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+#
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  DailyReportingScreen:
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+      # AB#590ca33f, ST-056 criterion 1 (UR-045): the two-week table opens on the Sunday to Saturday week of today (the first 7 days are week 1, the next 7 days week 2). Every daily type defaults to CTTE.
+      # Assumption: the table is kept on screen only; nothing is saved by this screen.
+      OnVisible: |-
+        =Set(DailyPeriodStart, DateAdd(Today(), 1 - Weekday(Today(), StartOfWeek.Sunday), TimeUnit.Days));
+        ClearCollect(DailyEntries, ForAll(Sequence(14), {WorkDate: DateAdd(DailyPeriodStart, Value - 1, TimeUnit.Days), WeekNo: If(Value <= 7, 1, 2), StartTime: "", EndTime: "", DailyType: "CTTE"}))
+    Children:
+      - DailyBody:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(245, 245, 245, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =12
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            Width: =Parent.Width
+          Children:
+            - DailyTitleText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Daily reporting table (CTT)"
+                  Width: |-
+                    =Parent.Width
+            # AB#590ca33f, ST-056 criterion 1: the two-week table starts on a Sunday. Picking another date is refused.
+            - DailyPeriodStartLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Two-week table start date (Sunday)"
+                  Width: |-
+                    =Parent.Width
+            - DailyPeriodStartPicker:
+                Control: ModernDatePicker
+                Properties:
+                  AccessibleLabel: |-
+                    ="Two-week table start date (Sunday)"
+                  DefaultDate: |-
+                    =DailyPeriodStart
+                  OnChange: |-
+                    =If(
+                        IsBlank(DailyPeriodStartPicker.SelectedDate) || Weekday(DailyPeriodStartPicker.SelectedDate, StartOfWeek.Sunday) <> 1,
+                        Notify("The table must start on a Sunday. Pick a Sunday.", NotificationType.Error),
+                        Set(DailyPeriodStart, DailyPeriodStartPicker.SelectedDate);
+                        ClearCollect(DailyEntries, ForAll(Sequence(14), {WorkDate: DateAdd(DailyPeriodStart, Value - 1, TimeUnit.Days), WeekNo: If(Value <= 7, 1, 2), StartTime: "", EndTime: "", DailyType: "CTTE"}))
+                    )
+                  Width: |-
+                    =320
+            # AB#590ca33f, ST-056 criterion 1: the table columns are date worked, start time, end time, total hours and daily type.
+            - DailyHeaderRow:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: |-
+                    =LayoutDirection.Horizontal
+                  LayoutGap: |-
+                    =12
+                  Width: |-
+                    =Parent.Width
+                Children:
+                  - DailyHeaderDate:
+                      Control: ModernText
+                      Properties:
+                        Text: |-
+                          ="Date worked"
+                        Width: |-
+                          =160
+                  - DailyHeaderStart:
+                      Control: ModernText
+                      Properties:
+                        Text: |-
+                          ="Start time"
+                        Width: |-
+                          =120
+                  - DailyHeaderEnd:
+                      Control: ModernText
+                      Properties:
+                        Text: |-
+                          ="End time"
+                        Width: |-
+                          =120
+                  - DailyHeaderHours:
+                      Control: ModernText
+                      Properties:
+                        Text: |-
+                          ="Total hours"
+                        Width: |-
+                          =120
+                  - DailyHeaderType:
+                      Control: ModernText
+                      Properties:
+                        Text: |-
+                          ="Daily type"
+                        Width: |-
+                          =160
+            # AB#590ca33f, ST-056 criterion 1: one row per day of the two weeks. Times are entered as HH:MM; the total hours and the daily type are shown on each row.
+            - DailyGallery:
+                Control: Gallery
+                Variant: Vertical
+                Properties:
+                  AccessibleLabel: |-
+                    ="Daily table, two weeks"
+                  Height: |-
+                    =640
+                  Items: |-
+                    =DailyEntries
+                  TemplateSize: |-
+                    =56
+                Children:
+                  - DailyRow:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: |-
+                          =LayoutDirection.Horizontal
+                        LayoutGap: |-
+                          =12
+                        Width: |-
+                          =Parent.TemplateWidth
+                      Children:
+                        - DailyDateText:
+                            Control: ModernText
+                            Properties:
+                              Text: |-
+                                =Text(ThisItem.WorkDate, "ddd mmm d, yyyy")
+                              Width: |-
+                                =160
+                        - DailyStartInput:
+                            Control: ModernTextInput
+                            Properties:
+                              AccessibleLabel: |-
+                                ="Start time, " & Text(ThisItem.WorkDate, "ddd mmm d, yyyy") & " (HH:MM)"
+                              Default: |-
+                                =ThisItem.StartTime
+                              MaxLength: |-
+                                =5
+                              OnChange: |-
+                                =UpdateIf(DailyEntries, WorkDate = ThisItem.WorkDate, {StartTime: Trim(DailyStartInput.Text)})
+                              Placeholder: |-
+                                ="HH:MM"
+                              Width: |-
+                                =120
+                        - DailyEndInput:
+                            Control: ModernTextInput
+                            Properties:
+                              AccessibleLabel: |-
+                                ="End time, " & Text(ThisItem.WorkDate, "ddd mmm d, yyyy") & " (HH:MM)"
+                              Default: |-
+                                =ThisItem.EndTime
+                              MaxLength: |-
+                                =5
+                              OnChange: |-
+                                =UpdateIf(DailyEntries, WorkDate = ThisItem.WorkDate, {EndTime: Trim(DailyEndInput.Text)})
+                              Placeholder: |-
+                                ="HH:MM"
+                              Width: |-
+                                =120
+                        - DailyHoursText:
+                            Control: ModernText
+                            Properties:
+                              AccessibleLabel: |-
+                                ="Total hours, " & Text(ThisItem.WorkDate, "ddd mmm d, yyyy")
+                              Text: |-
+                                =Text(LookUp(DailyEntryHours, WorkDate = ThisItem.WorkDate).Hours, "0.00")
+                              Width: |-
+                                =120
+                        # AB#590ca33f, ST-056 criterion 1 (UR-045): the daily type defaults to CTTE for CTT transactions.
+                        - DailyTypeDropdown:
+                            Control: ModernDropdown
+                            Properties:
+                              AccessibleLabel: |-
+                                ="Daily type, " & Text(ThisItem.WorkDate, "ddd mmm d, yyyy")
+                              Default: |-
+                                ={Value: ThisItem.DailyType}
+                              ItemDisplayText: |-
+                                =ThisItem.Value
+                              Items: |-
+                                =Table({Value: "CTTE"})
+                              OnChange: |-
+                                =UpdateIf(DailyEntries, WorkDate = ThisItem.WorkDate, {DailyType: DailyTypeDropdown.Selected.Value})
+                              Width: |-
+                                =160
+            # AB#590ca33f, ST-056 criterion 2 (UR-045): a total for each week and a total for the pay period, updated when the hours change.
+            - DailyWeekOneTotalText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="Week 1 total hours"
+                  Text: |-
+                    ="Week 1 total (Sunday to Saturday): " & Text(Sum(Filter(DailyEntryHours, WeekNo = 1), Hours), "0.00") & " hours"
+                  Width: |-
+                    =Parent.Width
+            - DailyWeekTwoTotalText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="Week 2 total hours"
+                  Text: |-
+                    ="Week 2 total (Sunday to Saturday): " & Text(Sum(Filter(DailyEntryHours, WeekNo = 2), Hours), "0.00") & " hours"
+                  Width: |-
+                    =Parent.Width
+            - DailyPayPeriodTotalText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="Pay period total hours"
+                  Text: |-
+                    ="Pay period total: " & Text(Sum(DailyEntryHours, Hours), "0.00") & " hours"
+                  Width: |-
+                    =Parent.Width
+            - BackToPsc36FromDailyButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Back to PSC-36"
+                  OnSelect: |-
+                    =Navigate(Psc36Screen, ScreenTransition.None)
+                  Text: |-
+                    ="Back"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))

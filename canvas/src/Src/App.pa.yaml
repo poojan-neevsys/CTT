@@ -47,4 +47,20 @@ App:
       // AB#590ca33f, ST-016 criterion 2: any update to a CTT_Requests record merges these fields into the Patch so modified-by and modified-date are stamped.
       RequestModifiedFields = {ModifiedBy: User().Email, ModifiedDate: Now()};
       RoleOptions = Table({Value: "Employee"}, {Value: "Travel Planner"}, {Value: "Leave Approving Official (Supervisor)"}, {Value: "Travel Authorizing Official"}, {Value: "Timekeeper"}, {Value: "Business Administrator"}, {Value: "Technical Administrator"});
+      // AB#590ca33f, ST-056 criterion 2 (UR-045): hours for each day of the daily table, from its start and end time (HH:MM). A day with a missing or invalid time, or an end that is not after the start, counts 0 hours.
+      DailyEntryHours =
+        ForAll(
+          DailyEntries,
+          With(
+            {
+              StartMin: If(Len(StartTime) = 5 && Mid(StartTime, 3, 1) = ":", IfError(If(Value(Left(StartTime, 2)) >= 0 && Value(Left(StartTime, 2)) < 24 && Value(Right(StartTime, 2)) >= 0 && Value(Right(StartTime, 2)) < 60, Value(Left(StartTime, 2)) * 60 + Value(Right(StartTime, 2)), -1), -1), -1),
+              EndMin: If(Len(EndTime) = 5 && Mid(EndTime, 3, 1) = ":", IfError(If(Value(Left(EndTime, 2)) >= 0 && Value(Left(EndTime, 2)) < 24 && Value(Right(EndTime, 2)) >= 0 && Value(Right(EndTime, 2)) < 60, Value(Left(EndTime, 2)) * 60 + Value(Right(EndTime, 2)), -1), -1), -1)
+            },
+            {
+              WorkDate: WorkDate,
+              WeekNo: WeekNo,
+              Hours: If(StartMin >= 0 && EndMin > StartMin, Round((EndMin - StartMin) / 60, 2), 0)
+            }
+          )
+        );
     Theme: =PowerAppsTheme
