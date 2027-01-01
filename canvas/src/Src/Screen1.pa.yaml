@@ -104,6 +104,20 @@ Screens:
                           =HasRoleBusinessAdministrator
                         Width: |-
                           =Max(96, 40 + 9 * Len(Self.Text))
+                  # AB#590ca33f, ST-039 criterion 1: only an authorized user sees the entry point for changing default approvers and reassigning requests.
+                  - ChangeApproversButton:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Change approvers on requests"
+                        OnSelect: |-
+                          =Navigate(ChangeApproversScreen, ScreenTransition.None)
+                        Text: |-
+                          ="Change approvers"
+                        Visible: |-
+                          =CanOpenChangeApprovers
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))
             - ProfileContainer1:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout

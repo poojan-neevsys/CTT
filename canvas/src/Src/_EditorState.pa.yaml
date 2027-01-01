@@ -16,3 +16,4 @@ EditorState:
     - PreTravelRequestScreen
     - EstimatedTravelScreen
     - ManageUsersScreen
+    - ChangeApproversScreen

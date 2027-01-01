@@ -1,0 +1,219 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+#
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+#
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+# AB#590ca33f, ST-039 criteria 1 and 2: an authorized user changes the default approvers on a request (saved on CTT_Requests) and reassigns a request awaiting an approver to another authorized approver (CTT_Requests.SupervisorEmail).
+Screens:
+  ChangeApproversScreen:
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+      LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
+    Children:
+      - ChangeApproversBody:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(245, 245, 245, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =12
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            Width: =Parent.Width
+          Children:
+            - ChangeApproversBackButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Back to home"
+                  OnSelect: |-
+                    =Navigate(Screen1, ScreenTransition.None)
+                  Text: |-
+                    ="Back"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
+            - ChangeApproversTitleText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Change approvers"
+                  Width: |-
+                    =Parent.Width
+            - ChangeApproversNoAccessText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="You are not authorized to change approvers."
+                  Visible: |-
+                    =!CanOpenChangeApprovers
+                  Width: |-
+                    =Parent.Width
+            - ApproverRequestsHeaderText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Requests awaiting an approver"
+                  Width: |-
+                    =Parent.Width
+            # AB#590ca33f, ST-039 criterion 1: the list shows only requests awaiting an approver (Status "New") that the user may change.
+            - ApproverRequestsGallery:
+                Control: Gallery
+                Variant: Vertical
+                Properties:
+                  AccessibleLabel: |-
+                    ="Requests awaiting an approver"
+                  AlignInContainer: |-
+                    =AlignInContainer.Stretch
+                  Height: |-
+                    =240
+                  Items: |-
+                    =Filter(CTT_Requests, Status = "New" && (CanChangeAnyRequestApprovers || !IsEmpty(Filter(ApproverDelegatedEmployees, Email = TravelerEmail))))
+                  TemplateSize: |-
+                    =48
+                Children:
+                  - ApproverRequestRowText:
+                      Control: ModernText
+                      Properties:
+                        Text: |-
+                          =ThisItem.RequestNumber & " - " & ThisItem.Destination & " (Supervisor: " & ThisItem.SupervisorEmail & ", TAO: " & ThisItem.TaoEmail & ")"
+                        Width: |-
+                          =Parent.TemplateWidth - 120
+                  - SelectApproverRequestButton:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Select request " & ThisItem.RequestNumber
+                        Appearance: |-
+                          =ButtonAppearance.Secondary
+                        OnSelect: |-
+                          =If(
+                              CanChangeAnyRequestApprovers || !IsEmpty(Filter(ApproverDelegatedEmployees, Email = ThisItem.TravelerEmail)),
+                              UpdateContext({SelectedApproverRequest: ThisItem}),
+                              Notify("You are not authorized to change approvers on this request.", NotificationType.Error)
+                          )
+                        Text: |-
+                          ="Select"
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))
+                        X: |-
+                          =Parent.TemplateWidth - Self.Width - 8
+            - SelectedApproverRequestText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Selected request: " & If(IsBlank(SelectedApproverRequest), "none", SelectedApproverRequest.RequestNumber)
+                  Width: |-
+                    =Parent.Width
+            # AB#590ca33f, ST-039 criterion 1: the default approvers are chosen from active approvers only.
+            - SupervisorLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Leave approving official (default approver)"
+                  Width: |-
+                    =Parent.Width
+            - SupervisorDropdown:
+                Control: ModernDropdown
+                Properties:
+                  AccessibleLabel: |-
+                    ="Leave approving official (default approver)"
+                  Default: |-
+                    =If(IsBlank(SelectedApproverRequest), Blank(), LookUp(LeaveApprovingOfficialOptions, Email = SelectedApproverRequest.SupervisorEmail))
+                  ItemDisplayText: |-
+                    =ThisItem.Email
+                  Items: |-
+                    =LeaveApprovingOfficialOptions
+                  Width: |-
+                    =320
+            - TaoLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Travel authorizing official (default approver)"
+                  Width: |-
+                    =Parent.Width
+            - TaoDropdown:
+                Control: ModernDropdown
+                Properties:
+                  AccessibleLabel: |-
+                    ="Travel authorizing official (default approver)"
+                  Default: |-
+                    =If(IsBlank(SelectedApproverRequest), Blank(), LookUp(TravelAuthorizingOfficialOptions, Email = SelectedApproverRequest.TaoEmail))
+                  ItemDisplayText: |-
+                    =ThisItem.Email
+                  Items: |-
+                    =TravelAuthorizingOfficialOptions
+                  Width: |-
+                    =320
+            # AB#590ca33f, ST-039 criterion 1: the save checks the user's authority and the chosen approvers again, saves them on the request and reports the result.
+            - SaveApproversButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Save default approvers"
+                  Appearance: |-
+                    =ButtonAppearance.Primary
+                  OnSelect: |-
+                    =If(
+                        IsBlank(SelectedApproverRequest) || !(CanChangeAnyRequestApprovers || !IsEmpty(Filter(ApproverDelegatedEmployees, Email = SelectedApproverRequest.TravelerEmail))),
+                        Notify("You are not authorized to change approvers on this request.", NotificationType.Error),
+                        IsBlank(SupervisorDropdown.Selected) || IsBlank(TaoDropdown.Selected) || IsEmpty(Filter(LeaveApprovingOfficialOptions, Email = SupervisorDropdown.Selected.Email)) || IsEmpty(Filter(TravelAuthorizingOfficialOptions, Email = TaoDropdown.Selected.Email)),
+                        Notify("Choose an active leave approving official and an active travel authorizing official.", NotificationType.Error),
+                        Patch(CTT_Requests, SelectedApproverRequest, {SupervisorEmail: SupervisorDropdown.Selected.Email, TaoEmail: TaoDropdown.Selected.Email, ModifiedBy: User().Email, ModifiedDate: Now()});
+                        If(IsEmpty(Errors(CTT_Requests)), Refresh(CTT_Requests); Notify("Default approvers saved.", NotificationType.Success), Notify("Not saved. Try again.", NotificationType.Error))
+                    )
+                  Text: |-
+                    ="Save default approvers"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
+            # AB#590ca33f, ST-039 criterion 2: reassigning a request awaiting an approver routes it to the chosen active leave approving official (SupervisorEmail is the approver it is routed to).
+            - ReassignLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Reassign to another leave approving official"
+                  Width: |-
+                    =Parent.Width
+            - ReassignApproverDropdown:
+                Control: ModernDropdown
+                Properties:
+                  AccessibleLabel: |-
+                    ="Reassign to leave approving official"
+                  ItemDisplayText: |-
+                    =ThisItem.Email
+                  Items: |-
+                    =LeaveApprovingOfficialOptions
+                  Width: |-
+                    =320
+            - ReassignRequestButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Reassign selected request"
+                  Appearance: |-
+                    =ButtonAppearance.Secondary
+                  OnSelect: |-
+                    =If(
+                        IsBlank(SelectedApproverRequest) || !(CanChangeAnyRequestApprovers || !IsEmpty(Filter(ApproverDelegatedEmployees, Email = SelectedApproverRequest.TravelerEmail))),
+                        Notify("You are not authorized to change approvers on this request.", NotificationType.Error),
+                        SelectedApproverRequest.Status <> "New",
+                        Notify("Only a request awaiting an approver can be reassigned.", NotificationType.Error),
+                        IsBlank(ReassignApproverDropdown.Selected) || IsEmpty(Filter(LeaveApprovingOfficialOptions, Email = ReassignApproverDropdown.Selected.Email)),
+                        Notify("Choose an active leave approving official.", NotificationType.Error),
+                        ReassignApproverDropdown.Selected.Email = SelectedApproverRequest.SupervisorEmail,
+                        Notify("The request is already routed to this approver.", NotificationType.Error),
+                        Patch(CTT_Requests, SelectedApproverRequest, {SupervisorEmail: ReassignApproverDropdown.Selected.Email, ModifiedBy: User().Email, ModifiedDate: Now()});
+                        If(IsEmpty(Errors(CTT_Requests)), Refresh(CTT_Requests); Notify("Request reassigned.", NotificationType.Success), Notify("Not reassigned. Try again.", NotificationType.Error))
+                    )
+                  Text: |-
+                    ="Reassign request"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))

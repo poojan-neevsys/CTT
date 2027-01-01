@@ -43,4 +43,12 @@ App:
       // AB#590ca33f, ST-016 criterion 2: any update to a CTT_Requests record merges these fields into the Patch so modified-by and modified-date are stamped.
       RequestModifiedFields = {ModifiedBy: User().Email, ModifiedDate: Now()};
       RoleOptions = Table({Value: "Employee"}, {Value: "Travel Planner"}, {Value: "Leave Approving Official (Supervisor)"}, {Value: "Travel Authorizing Official"}, {Value: "Timekeeper"}, {Value: "Business Administrator"}, {Value: "Technical Administrator"});
+      // AB#590ca33f, ST-039 criterion 1 (assumption: the story does not name the approver roles): a request is routed to an active Leave Approving Official (supervisor) and an active Travel Authorizing Official.
+      LeaveApprovingOfficialOptions = Filter(EmployeeDirectory, IsActive = true, RoleName = "Leave Approving Official (Supervisor)");
+      TravelAuthorizingOfficialOptions = Filter(EmployeeDirectory, IsActive = true, RoleName = "Travel Authorizing Official");
+      // AB#590ca33f, ST-039 criterion 1 (assumption: the story does not name the authorized roles): a Business Administrator or Travel Authorizing Official may change the approvers on any request.
+      CanChangeAnyRequestApprovers = IsSignedIn && (HasRoleBusinessAdministrator || HasRoleTravelAuthorizingOfficial);
+      // AB#590ca33f, ST-039 criterion 1: a Travel Planner may change the approvers only for an Employee who authorized them in CTT_TravelPlannerAuthorizations (the approved delegation rule).
+      ApproverDelegatedEmployees = Filter(AuthorizedEmployees, HasRoleTravelPlanner);
+      CanOpenChangeApprovers = CanChangeAnyRequestApprovers || !IsEmpty(ApproverDelegatedEmployees);
     Theme: =PowerAppsTheme
