@@ -341,17 +341,19 @@ Screens:
             - PreTravelSupervisorDropdown:
                 Control: ModernCombobox
                 Properties:
+                  # AB#590ca33f, ST-037 criterion 1 (UR-026): for a new request the supervisor defaults to the signed-in employee's SupervisorEmail in the Employees list (CurrentEmployee). The user may still change it.
                   # AB#590ca33f, ST-025 criterion 2: a resumed draft shows its saved supervisor.
                   DefaultSelectedItems: |-
-                    =If(IsBlank(DraftToResume), Table(), Filter(EmployeeDirectory, Email = DraftToResume.SupervisorEmail))
+                    =If(IsBlank(DraftToResume), If(IsBlank(CurrentEmployee) || IsBlank(CurrentEmployee.SupervisorEmail), Table(), Filter(EmployeeDirectory, Email = CurrentEmployee.SupervisorEmail)), Filter(EmployeeDirectory, Email = DraftToResume.SupervisorEmail))
                   AccessibleLabel: |-
                     ="Supervisor"
                   IsSearchable: |-
                     =true
                   ItemDisplayText: |-
                     =ThisItem.DisplayName
+                  # AB#590ca33f, ST-037 criterion 1: the defaulted supervisor must be selectable even when that employee is inactive, so the list also includes the default supervisor and a resumed draft's supervisor.
                   Items: |-
-                    =Filter(EmployeeDirectory, IsActive = true)
+                    =Filter(EmployeeDirectory, IsActive = true || (Email <> "" && (Email = CurrentEmployee.SupervisorEmail || Email = DraftToResume.SupervisorEmail)))
                   Required: |-
                     =true
                   Width: |-
