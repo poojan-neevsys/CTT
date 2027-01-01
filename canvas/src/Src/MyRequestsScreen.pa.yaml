@@ -173,6 +173,48 @@ Screens:
                           =Max(96, 40 + 9 * Len(Self.Text))
                         X: |-
                           =Parent.TemplateWidth - Self.Width - 344
+                  # AB#590ca33f, ST-046 criteria 1 and 2 (UR-035, BR-002, UAT-009): the Travel Authorizing Official records the last pre-travel approval of the request.
+                  # Only then is the approved NIH Form 2920-1 generated (a CTT_Documents row with DocumentType "ApprovedForm"). While an approval is outstanding, no form is generated.
+                  # Assumptions: the pre-travel approvals are the Leave Approving Official (supervisor) and Travel Authorizing Official approvals of the current cycle; the generated record holds the form's file name, because a canvas formula cannot render the PDF itself.
+                  - ApproveAsTaoButton:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Approve as Travel Authorizing Official " & ThisItem.RequestNumber
+                        Appearance: |-
+                          =ButtonAppearance.Primary
+                        OnSelect: |-
+                          =If(
+                              !(HasRoleTravelAuthorizingOfficial && IsSignedIn && ThisItem.TaoEmail = User().Email),
+                              Notify("Only the Travel Authorizing Official for this request can approve it.", NotificationType.Error),
+                              If(
+                                  ThisItem.Status <> "New" || IsEmpty(Filter(CTT_Approvals, RequestId = ThisItem.RequestNumber, ApproverRole = "Leave Approving Official (Supervisor)", Decision = "Approved", Coalesce(CycleNumber, 1) = Coalesce(ThisItem.CycleNumber, 1))),
+                                  Notify("The supervisor must approve this request before the Travel Authorizing Official can approve it.", NotificationType.Error),
+                                  !IsEmpty(Filter(CTT_Approvals, RequestId = ThisItem.RequestNumber, ApproverRole = "Travel Authorizing Official", Decision = "Approved", Coalesce(CycleNumber, 1) = Coalesce(ThisItem.CycleNumber, 1))),
+                                  Notify("This request is already approved by the Travel Authorizing Official.", NotificationType.Error),
+                                  Patch(CTT_Approvals, Defaults(CTT_Approvals), {RequestId: ThisItem.RequestNumber, ApproverName: User().FullName, ApproverEmail: User().Email, ApproverRole: "Travel Authorizing Official", CycleNumber: Coalesce(ThisItem.CycleNumber, 1), Decision: "Approved", DecisionDate: Now()});
+                                  If(
+                                      IsEmpty(Errors(CTT_Approvals)),
+                                      // AB#590ca33f, ST-046 criterion 1: all pre-travel approvals are recorded (supervisor and Travel Authorizing Official), so the form is generated once for this cycle.
+                                      If(
+                                          !IsEmpty(Filter(CTT_Approvals, RequestId = ThisItem.RequestNumber, ApproverRole = "Leave Approving Official (Supervisor)", Decision = "Approved", Coalesce(CycleNumber, 1) = Coalesce(ThisItem.CycleNumber, 1))) && !IsEmpty(Filter(CTT_Approvals, RequestId = ThisItem.RequestNumber, ApproverRole = "Travel Authorizing Official", Decision = "Approved", Coalesce(CycleNumber, 1) = Coalesce(ThisItem.CycleNumber, 1))) && IsEmpty(Filter(CTT_Documents, RequestId = ThisItem.RequestNumber, DocumentType = "ApprovedForm", Version = Coalesce(ThisItem.CycleNumber, 1))),
+                                          Patch(CTT_Documents, Defaults(CTT_Documents), {RequestId: ThisItem.RequestNumber, DocumentType: "ApprovedForm", Version: Coalesce(ThisItem.CycleNumber, 1), DocumentReference: "NIH-2920-1_" & ThisItem.RequestNumber & "_cycle" & Text(Coalesce(ThisItem.CycleNumber, 1)) & ".pdf", GeneratedDate: Now()});
+                                          If(IsEmpty(Errors(CTT_Documents)), Notify("Approved. The approved NIH Form 2920-1 is generated.", NotificationType.Success), Notify("Approved, but the form was not generated. Try again.", NotificationType.Error)),
+                                          Notify("Approved.", NotificationType.Success)
+                                      ),
+                                      Notify("Not saved. Try again.", NotificationType.Error)
+                                  )
+                              )
+                          )
+                        Text: |-
+                          ="Approve as TAO"
+                        # AB#590ca33f, ST-046 criterion 2: the button is offered only to the Travel Authorizing Official whose approval is still outstanding.
+                        Visible: |-
+                          =ThisItem.Status = "New" && HasRoleTravelAuthorizingOfficial && IsSignedIn && ThisItem.TaoEmail = User().Email && IsEmpty(Filter(CTT_Approvals, RequestId = ThisItem.RequestNumber, ApproverRole = "Travel Authorizing Official", Decision = "Approved", Coalesce(CycleNumber, 1) = Coalesce(ThisItem.CycleNumber, 1)))
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))
+                        X: |-
+                          =Parent.TemplateWidth - Self.Width - 456
             - SelectedRequestText:
                 Control: ModernText
                 Properties:
