@@ -368,17 +368,19 @@ Screens:
             - PreTravelTaoDropdown:
                 Control: ModernCombobox
                 Properties:
+                  # AB#590ca33f, ST-038 criterion 1 (UR-027, demo: Employees list DEMO-002): for a new request the Travel Authorizing Official defaults to the signed-in employee's TaoEmail in the Employees list (CurrentEmployee). The user may still change it.
                   # AB#590ca33f, ST-025 criterion 2: a resumed draft shows its saved Travel Authorizing Official.
                   DefaultSelectedItems: |-
-                    =If(IsBlank(DraftToResume), Table(), Filter(EmployeeDirectory, Email = DraftToResume.TaoEmail))
+                    =If(IsBlank(DraftToResume), If(IsBlank(CurrentEmployee) || IsBlank(CurrentEmployee.TaoEmail), Table(), Filter(EmployeeDirectory, Email = CurrentEmployee.TaoEmail)), Filter(EmployeeDirectory, Email = DraftToResume.TaoEmail))
                   AccessibleLabel: |-
                     ="Travel Authorizing Official"
                   IsSearchable: |-
                     =true
                   ItemDisplayText: |-
                     =ThisItem.DisplayName
+                  # AB#590ca33f, ST-038 criterion 1: the defaulted Travel Authorizing Official must be selectable even when that employee is inactive, so the list also includes the default and a resumed draft's Travel Authorizing Official.
                   Items: |-
-                    =Filter(EmployeeDirectory, IsActive = true)
+                    =Filter(EmployeeDirectory, IsActive = true || (Email <> "" && (Email = CurrentEmployee.TaoEmail || Email = DraftToResume.TaoEmail)))
                   Required: |-
                     =true
                   Width: |-
