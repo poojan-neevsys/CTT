@@ -233,9 +233,10 @@ Screens:
                                 ="Mark as posted to ITAS " & ThisItem.PSC36Number
                               Appearance: |-
                                 =ButtonAppearance.Primary
+                              # AB#590ca33f, ST-018 criterion 1: the change to an approved record is denied unless CanChangeApprovedPsc36 holds; the record is left unchanged.
                               OnSelect: |-
                                 =If(
-                                    IsTimekeeper && ThisItem.Status = "Approved" && IsBlank(ThisItem.PostedToItasDate),
+                                    CanChangeApprovedPsc36 && ThisItem.Status = "Approved" && IsBlank(ThisItem.PostedToItasDate),
                                     Patch(CTT_PSC36, ThisItem, {PostedToItasDate: Now(), PostedToItasBy: User().FullName});
                                     If(IsEmpty(Errors(CTT_PSC36)), Notify("Marked as posted to ITAS.", NotificationType.Success), Notify("Not saved. Try again.", NotificationType.Error)),
                                     Notify("Only a Timekeeper can mark an approved PSC-36 as posted to ITAS.", NotificationType.Error)

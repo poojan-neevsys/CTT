@@ -16,6 +16,8 @@ App:
       EmployeeDirectory = CTT_Employees;
       // AB#590ca33f, ST-003 criterion 1: only an active Timekeeper in the Employees list may mark a PSC-36 as posted to ITAS.
       IsTimekeeper = !IsEmpty(Filter(EmployeeDirectory, Email = User().Email, RoleName = "Timekeeper", IsActive = true));
+      // AB#590ca33f, ST-018 criterion 1: an approved PSC-36 may be changed only by an active Timekeeper (its one permitted change is the ITAS posting). Any other user is denied and the record is not patched.
+      CanChangeApprovedPsc36 = IsTimekeeper;
       // AB#590ca33f, ST-008 criterion 1: one flag per assigned role. A user holds a role when an active row in the Employees list gives it to the signed-in account. Features check these flags; no feature is open by default.
       HasRoleEmployee = !IsEmpty(Filter(EmployeeDirectory, Email = User().Email, RoleName = "Employee", IsActive = true));
       HasRoleTravelPlanner = !IsEmpty(Filter(EmployeeDirectory, Email = User().Email, RoleName = "Travel Planner", IsActive = true));
