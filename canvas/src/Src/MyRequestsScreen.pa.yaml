@@ -57,7 +57,7 @@ Screens:
                       Control: ModernText
                       Properties:
                         Text: |-
-                          =ThisItem.RequestNumber & " - " & ThisItem.Destination & If(ThisItem.Status = "Draft", " (Draft)", "")
+                          =ThisItem.RequestNumber & " - " & ThisItem.Destination & If(ThisItem.Status = "Draft", " (Draft)", If(ThisItem.Status = "Returned for Correction", " (Returned for correction)", ""))
                         Width: |-
                           =Parent.TemplateWidth - 344
                   # AB#590ca33f, ST-009 criterion 2: opening another person's request is denied unless the user has additional access.
@@ -97,8 +97,9 @@ Screens:
                           )
                         Text: |-
                           ="Continue"
+                        # AB#590ca33f, ST-042 criterion 3: a request returned for correction is opened by its requestor the same way as a draft, and is resubmitted from the pre-travel form.
                         Visible: |-
-                          =ThisItem.Status = "Draft" && ThisItem.TravelerEmail = User().Email
+                          =(ThisItem.Status = "Draft" || ThisItem.Status = "Returned for Correction") && ThisItem.TravelerEmail = User().Email
                         Width: |-
                           =Max(96, 40 + 9 * Len(Self.Text))
                         X: |-
@@ -245,6 +246,94 @@ Screens:
                     )
                   Text: |-
                     ="Reassign"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
+            # AB#590ca33f, ST-042 criteria 2 and 3 (UR-031, UAT-007, UAT-008): the Leave Approving Official of the selected request reviews it here and rejects or returns it.
+            # Assumptions: a request awaiting the supervisor has Status "New" and no approval recorded yet by this user; reject closes the workflow with Status "Rejected"; return sends it back with Status "Returned for Correction".
+            # Assumption: the reason is required to reject; the comment is optional to return. The decision is recorded in CTT_Approvals (Comments holds the reason).
+            - DecisionReasonLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Reason or comment (required to reject)"
+                  Width: |-
+                    =Parent.Width
+            - DecisionReasonInput:
+                Control: ModernTextInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Reason or comment"
+                  MaxLength: |-
+                    =500
+                  Placeholder: |-
+                    ="Type the reason or the correction needed"
+                  Width: |-
+                    =320
+            # AB#590ca33f, ST-042 criterion 2 (UR-031, UAT-008): reject records the reason, notifies the employee and the active Travel Planners of the traveler, and closes the workflow.
+            - RejectRequestButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Reject selected request"
+                  Appearance: |-
+                    =ButtonAppearance.Secondary
+                  DisplayMode: |-
+                    =If(IsSignedIn && HasRoleLeaveApprovingOfficial, DisplayMode.Edit, DisplayMode.Disabled)
+                  OnSelect: |-
+                    =Set(DecisionRequest, LookUp(CTT_Requests, RequestNumber = SelectedRequestNumber));
+                    If(
+                        IsBlank(DecisionRequest) || !(IsSignedIn && HasRoleLeaveApprovingOfficial && DecisionRequest.SupervisorEmail = User().Email) || DecisionRequest.Status <> "New" || !IsEmpty(Filter(CTT_Approvals, RequestId = DecisionRequest.RequestNumber, ApproverEmail = User().Email, Decision = "Approved")),
+                        Notify("Only the Leave Approving Official can reject a request that awaits their decision.", NotificationType.Error),
+                        IsBlank(Trim(DecisionReasonInput.Text)),
+                        Notify("Enter the reason for rejection.", NotificationType.Error),
+                        Patch(CTT_Approvals, Defaults(CTT_Approvals), {RequestId: DecisionRequest.RequestNumber, ApproverName: User().FullName, ApproverEmail: User().Email, ApproverRole: "Leave Approving Official (Supervisor)", Decision: "Rejected", DecisionDate: Now(), Comments: Trim(DecisionReasonInput.Text)});
+                        If(
+                            IsEmpty(Errors(CTT_Approvals)),
+                            Patch(CTT_Notifications, Defaults(CTT_Notifications), {RequestId: DecisionRequest.RequestNumber, Recipient: DecisionRequest.TravelerEmail, NotificationType: "Rejected", ProcessingStatus: "Pending", Details: Trim(DecisionReasonInput.Text)});
+                            ForAll(Filter(CTT_TravelPlannerAuthorizations, EmployeeEmail = DecisionRequest.TravelerEmail, IsActive = true), Patch(CTT_Notifications, Defaults(CTT_Notifications), {RequestId: DecisionRequest.RequestNumber, Recipient: PlannerEmail, NotificationType: "Rejected", ProcessingStatus: "Pending", Details: Trim(DecisionReasonInput.Text)}));
+                            If(
+                                IsEmpty(Errors(CTT_Notifications)),
+                                Patch(CTT_Requests, DecisionRequest, {Status: "Rejected", ModifiedBy: User().Email, ModifiedDate: Now()});
+                                If(IsEmpty(Errors(CTT_Requests)), Notify("Request rejected. The employee and Travel Planner are notified.", NotificationType.Success), Notify("Notices queued, but the request was not closed. Try again.", NotificationType.Error)),
+                                Notify("Not rejected. The notices could not be queued. Try again.", NotificationType.Error)
+                            ),
+                            Notify("Not rejected. Try again.", NotificationType.Error)
+                        )
+                    )
+                  Text: |-
+                    ="Reject"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
+            # AB#590ca33f, ST-042 criterion 3 (UR-031, UAT-007): return sends the request back to the requestor for updates and notifies the requestor. The requestor continues it from My requests.
+            - ReturnRequestButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Return selected request for correction"
+                  Appearance: |-
+                    =ButtonAppearance.Primary
+                  DisplayMode: |-
+                    =If(IsSignedIn && HasRoleLeaveApprovingOfficial, DisplayMode.Edit, DisplayMode.Disabled)
+                  OnSelect: |-
+                    =Set(DecisionRequest, LookUp(CTT_Requests, RequestNumber = SelectedRequestNumber));
+                    If(
+                        IsBlank(DecisionRequest) || !(IsSignedIn && HasRoleLeaveApprovingOfficial && DecisionRequest.SupervisorEmail = User().Email) || DecisionRequest.Status <> "New" || !IsEmpty(Filter(CTT_Approvals, RequestId = DecisionRequest.RequestNumber, ApproverEmail = User().Email, Decision = "Approved")),
+                        Notify("Only the Leave Approving Official can return a request that awaits their decision.", NotificationType.Error),
+                        Patch(CTT_Approvals, Defaults(CTT_Approvals), {RequestId: DecisionRequest.RequestNumber, ApproverName: User().FullName, ApproverEmail: User().Email, ApproverRole: "Leave Approving Official (Supervisor)", Decision: "Returned", DecisionDate: Now(), Comments: Trim(DecisionReasonInput.Text)});
+                        If(
+                            IsEmpty(Errors(CTT_Approvals)),
+                            Patch(CTT_Notifications, Defaults(CTT_Notifications), {RequestId: DecisionRequest.RequestNumber, Recipient: DecisionRequest.TravelerEmail, NotificationType: "Returned", ProcessingStatus: "Pending", Details: Trim(DecisionReasonInput.Text)});
+                            If(
+                                IsEmpty(Errors(CTT_Notifications)),
+                                Patch(CTT_Requests, DecisionRequest, {Status: "Returned for Correction", ModifiedBy: User().Email, ModifiedDate: Now()});
+                                If(IsEmpty(Errors(CTT_Requests)), Notify("Request returned to the requestor for updates.", NotificationType.Success), Notify("Requestor notified, but the request was not returned. Try again.", NotificationType.Error)),
+                                Notify("Not returned. The requestor notice could not be queued. Try again.", NotificationType.Error)
+                            ),
+                            Notify("Not returned. Try again.", NotificationType.Error)
+                        )
+                    )
+                  Text: |-
+                    ="Return for correction"
                   Width: |-
                     =Max(96, 40 + 9 * Len(Self.Text))
             - BackToHomeFromMyRequestsButton:
