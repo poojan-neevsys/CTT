@@ -138,6 +138,23 @@ Screens:
                     =If(EtShowErrors && IsBlank(Trim(EtEndInput.Text)), ValidationState.Error, ValidationState.None)
                   Width: |-
                     =320
+            # AB#590ca33f, ST-029 criterion 1: travel duration is the end time minus the start time (same HH:MM parsing as the creditable hours below). Read-only.
+            - EtDurationLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Travel duration (calculated)"
+                  Width: |-
+                    =Parent.Width
+            - EtDurationText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="Travel duration (calculated, read-only)"
+                  Text: |-
+                    =With({st: Trim(EtStartInput.Text), en: Trim(EtEndInput.Text)}, With({sm: If(Len(st) = 5 && Mid(st, 3, 1) = ":", IfError(If(Value(Left(st, 2)) >= 0 && Value(Left(st, 2)) < 24 && Value(Right(st, 2)) >= 0 && Value(Right(st, 2)) < 60, Value(Left(st, 2)) * 60 + Value(Right(st, 2)), -1), -1), -1), em: If(Len(en) = 5 && Mid(en, 3, 1) = ":", IfError(If(Value(Left(en, 2)) >= 0 && Value(Left(en, 2)) < 24 && Value(Right(en, 2)) >= 0 && Value(Right(en, 2)) < 60, Value(Left(en, 2)) * 60 + Value(Right(en, 2)), -1), -1), -1)}, If(sm < 0 || em < 0 || em <= sm, "Not calculated. Enter start and end times as HH:MM, with the end time after the start time.", Text(Int((em - sm) / 60), "0") & ":" & Text(Mod(em - sm, 60), "00") & " hours")))
+                  Width: |-
+                    =Parent.Width
             # AB#590ca33f, ST-028 criterion 3: the creditable hours are calculated from the start and end times and the non-creditable minutes; they are not typed.
             # Assumption: creditable minutes = end minus start, minus regular working, commuting, waiting and other non-creditable minutes (never below 0).
             - EtCreditableLabel:

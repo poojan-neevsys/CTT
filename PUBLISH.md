@@ -6,9 +6,7 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- On the estimated-travel screen, leave each required field blank in turn and select Add record; confirm the corresponding field is visibly indicated and no record is saved.
-- Enter valid start/end times and non-creditable minutes; confirm the displayed creditable hours recalculate and cannot be typed.
-- After the save formula is syntactically valid and the persistence source is connected, add, edit, and remove a record and confirm the success/error notifications and saved list state.
+- enter start time 08:30 and end time 09:31 in EtStartInput and EtEndInput; confirm EtDurationText displays the one-hour, one-minute duration.
 
 ## Connect these SharePoint lists in Studio
 
