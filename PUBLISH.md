@@ -6,8 +6,7 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- Enter deductions greater than the travel duration and select Save: an error is shown and no record is saved.
-- Try saving an overlapping record on the same request: the overlap error is shown and the record is not saved.
+- Enter waiting time greater than 0, leave justification blank, and select Add record: confirm the record is not saved and the justification field shows an error.
 
 ## Connect these SharePoint lists in Studio
 

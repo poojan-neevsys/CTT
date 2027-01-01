@@ -348,18 +348,20 @@ Screens:
                     =0
                   Width: |-
                     =320
+            # AB#590ca33f, ST-034 criterion 1 (UR-022): a justification is required when extended (non-creditable) waiting time is entered, i.e. waiting minutes greater than 0.
+            # Assumption: the story gives no threshold for "extended" waiting time, so any waiting time above 0 minutes needs a justification.
             - EtJustificationLabel:
                 Control: ModernText
                 Properties:
                   Text: |-
-                    ="Justification (optional)"
+                    ="Justification (required when waiting time is entered)"
                   Width: |-
                     =Parent.Width
             - EtJustificationInput:
                 Control: ModernTextInput
                 Properties:
                   AccessibleLabel: |-
-                    ="Justification (optional)"
+                    ="Justification (required when waiting time is entered)"
                   Default: |-
                     =If(IsBlank(EtEditRecord), "", EtEditRecord.Justification)
                   DisplayMode: |-
@@ -367,7 +369,11 @@ Screens:
                   MaxLength: |-
                     =500
                   Placeholder: |-
-                    ="Type a justification if one is needed"
+                    ="Explain the waiting time"
+                  Required: |-
+                    =Coalesce(EtWaitingInput.Value, 0) > 0
+                  ValidationState: |-
+                    =If(EtShowErrors && Coalesce(EtWaitingInput.Value, 0) > 0 && IsBlank(Trim(EtJustificationInput.Text)), ValidationState.Error, ValidationState.None)
                   Width: |-
                     =320
             # AB#590ca33f, ST-031 criterion 2: the elapsed time is computed on the UTC-adjusted times (local time minus the entered UTC offset), so a trip across time zones gets the correct duration. An invalid zone gives -1 and the record is not saved.
@@ -404,7 +410,7 @@ Screens:
                         !EtCanEdit,
                         Notify("Travel records can be changed only on your own request before it is submitted.", NotificationType.Error),
                         If(
-                            IsBlank(EtDateInput.SelectedDate) || IsBlank(EtEndDateInput.SelectedDate) || IsBlank(Trim(EtStartInput.Text)) || IsBlank(Trim(EtEndInput.Text)) || IsBlank(EtCredit) || IsBlank(Trim(EtDescriptionInput.Text)) || Min(Coalesce(EtWorkingInput.Value, 0), Coalesce(EtCommutingInput.Value, 0), Coalesce(EtWaitingInput.Value, 0), Coalesce(EtOtherInput.Value, 0)) < 0,
+                            IsBlank(EtDateInput.SelectedDate) || IsBlank(EtEndDateInput.SelectedDate) || IsBlank(Trim(EtStartInput.Text)) || IsBlank(Trim(EtEndInput.Text)) || IsBlank(EtCredit) || IsBlank(Trim(EtDescriptionInput.Text)) || (Coalesce(EtWaitingInput.Value, 0) > 0 && IsBlank(Trim(EtJustificationInput.Text))) || Min(Coalesce(EtWorkingInput.Value, 0), Coalesce(EtCommutingInput.Value, 0), Coalesce(EtWaitingInput.Value, 0), Coalesce(EtOtherInput.Value, 0)) < 0,
                             Set(EtShowErrors, true);
                             Notify("Complete all required fields. Times must be HH:MM, time zones must be blank or UTC offsets such as +05:30, and the travel end must be after the travel start.", NotificationType.Error),
                             If(
