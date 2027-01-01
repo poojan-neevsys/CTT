@@ -6,7 +6,8 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- Enter a 10-hour travel interval with working, commuting, and waiting deductions of 4 hours, 0.5 hours, and 0.5 hours, and other deductions of 0; confirm the calculated creditable time is 5 hours.
+- enter a start date and a later end date with valid times, then save; the record should save and the displayed duration should span the dates.
+- enter valid start and end UTC offsets with dates and times whose UTC-adjusted end is later; the record should save with the adjusted duration displayed.
 
 ## Connect these SharePoint lists in Studio
 

@@ -68,14 +68,14 @@ Screens:
                 Control: ModernText
                 Properties:
                   Text: |-
-                    ="Planned travel date (required)"
+                    ="Travel start date (required)"
                   Width: |-
                     =Parent.Width
             - EtDateInput:
                 Control: ModernDatePicker
                 Properties:
                   AccessibleLabel: |-
-                    ="Planned travel date (required)"
+                    ="Travel start date (required)"
                   DefaultDate: |-
                     =If(IsBlank(EtEditRecord), Blank(), EtEditRecord.StartDate)
                   DisplayMode: |-
@@ -84,6 +84,29 @@ Screens:
                     ="Select the planned travel date"
                   ValidationState: |-
                     =If(EtShowErrors && IsBlank(EtDateInput.SelectedDate), ValidationState.Error, ValidationState.None)
+                  Width: |-
+                    =320
+            # AB#590ca33f, ST-031 criterion 1: the travel end date can be a later date than the start date (overnight travel). The duration spans the days between them.
+            - EtEndDateLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Travel end date (required)"
+                  Width: |-
+                    =Parent.Width
+            - EtEndDateInput:
+                Control: ModernDatePicker
+                Properties:
+                  AccessibleLabel: |-
+                    ="Travel end date (required)"
+                  DefaultDate: |-
+                    =If(IsBlank(EtEditRecord), Blank(), EtEditRecord.EndDate)
+                  DisplayMode: |-
+                    =If(EtCanEdit, DisplayMode.Edit, DisplayMode.Disabled)
+                  Placeholder: |-
+                    ="Select the travel end date"
+                  ValidationState: |-
+                    =If(EtShowErrors && (IsBlank(EtEndDateInput.SelectedDate) || (!IsBlank(EtDateInput.SelectedDate) && EtEndDateInput.SelectedDate < EtDateInput.SelectedDate)), ValidationState.Error, ValidationState.None)
                   Width: |-
                     =320
             - EtStartLabel:
@@ -152,7 +175,7 @@ Screens:
                   AccessibleLabel: |-
                     ="Travel duration (calculated, read-only)"
                   Text: |-
-                    =With({st: Trim(EtStartInput.Text), en: Trim(EtEndInput.Text)}, With({sm: If(Len(st) = 5 && Mid(st, 3, 1) = ":", IfError(If(Value(Left(st, 2)) >= 0 && Value(Left(st, 2)) < 24 && Value(Right(st, 2)) >= 0 && Value(Right(st, 2)) < 60, Value(Left(st, 2)) * 60 + Value(Right(st, 2)), -1), -1), -1), em: If(Len(en) = 5 && Mid(en, 3, 1) = ":", IfError(If(Value(Left(en, 2)) >= 0 && Value(Left(en, 2)) < 24 && Value(Right(en, 2)) >= 0 && Value(Right(en, 2)) < 60, Value(Left(en, 2)) * 60 + Value(Right(en, 2)), -1), -1), -1)}, If(sm < 0 || em < 0 || em <= sm, "Not calculated. Enter start and end times as HH:MM, with the end time after the start time.", Text(Int((em - sm) / 60), "0") & ":" & Text(Mod(em - sm, 60), "00") & " hours")))
+                    =With({st: Trim(EtStartInput.Text), en: Trim(EtEndInput.Text), zs: Trim(EtTimeZoneInput.Text), ze: Trim(EtEndTimeZoneInput.Text)}, With({sm: If(Len(st) = 5 && Mid(st, 3, 1) = ":", IfError(If(Value(Left(st, 2)) >= 0 && Value(Left(st, 2)) < 24 && Value(Right(st, 2)) >= 0 && Value(Right(st, 2)) < 60, Value(Left(st, 2)) * 60 + Value(Right(st, 2)), -1), -1), -1), em: If(Len(en) = 5 && Mid(en, 3, 1) = ":", IfError(If(Value(Left(en, 2)) >= 0 && Value(Left(en, 2)) < 24 && Value(Right(en, 2)) >= 0 && Value(Right(en, 2)) < 60, Value(Left(en, 2)) * 60 + Value(Right(en, 2)), -1), -1), -1)}, With({so: If(Len(zs) = 0, 0, If(Len(zs) = 6 && (Left(zs, 1) = "+" || Left(zs, 1) = "-") && Mid(zs, 4, 1) = ":", IfError(If(Value(Mid(zs, 2, 2)) >= 0 && Value(Mid(zs, 2, 2)) <= 14 && Value(Right(zs, 2)) >= 0 && Value(Right(zs, 2)) < 60, If(Left(zs, 1) = "-", -1, 1) * (Value(Mid(zs, 2, 2)) * 60 + Value(Right(zs, 2))), -999999), -999999), -999999)), eo: If(Len(ze) = 0, 0, If(Len(ze) = 6 && (Left(ze, 1) = "+" || Left(ze, 1) = "-") && Mid(ze, 4, 1) = ":", IfError(If(Value(Mid(ze, 2, 2)) >= 0 && Value(Mid(ze, 2, 2)) <= 14 && Value(Right(ze, 2)) >= 0 && Value(Right(ze, 2)) < 60, If(Left(ze, 1) = "-", -1, 1) * (Value(Mid(ze, 2, 2)) * 60 + Value(Right(ze, 2))), -999999), -999999), -999999))}, With({dd: If(IsBlank(EtDateInput.SelectedDate) || IsBlank(EtEndDateInput.SelectedDate), -1, DateDiff(EtDateInput.SelectedDate, EtEndDateInput.SelectedDate, TimeUnit.Days))}, With({tm: If(sm < 0 || em < 0 || dd < 0 || so = -999999 || eo = -999999, -1, dd * 1440 + em - sm - (eo - so))}, If(tm <= 0, "Not calculated. Enter start and end dates and times, with the travel end after the travel start.", Text(Int(tm / 60), "0") & ":" & Text(Mod(tm, 60), "00") & " hours"))))))
                   Width: |-
                     =Parent.Width
             # AB#590ca33f, ST-028 criterion 3: the creditable hours are calculated from the start and end times and the non-creditable minutes; they are not typed.
@@ -170,7 +193,7 @@ Screens:
                   AccessibleLabel: |-
                     ="Creditable hours (calculated, read-only)"
                   Text: |-
-                    =With({st: Trim(EtStartInput.Text), en: Trim(EtEndInput.Text)}, With({sm: If(Len(st) = 5 && Mid(st, 3, 1) = ":", IfError(If(Value(Left(st, 2)) >= 0 && Value(Left(st, 2)) < 24 && Value(Right(st, 2)) >= 0 && Value(Right(st, 2)) < 60, Value(Left(st, 2)) * 60 + Value(Right(st, 2)), -1), -1), -1), em: If(Len(en) = 5 && Mid(en, 3, 1) = ":", IfError(If(Value(Left(en, 2)) >= 0 && Value(Left(en, 2)) < 24 && Value(Right(en, 2)) >= 0 && Value(Right(en, 2)) < 60, Value(Left(en, 2)) * 60 + Value(Right(en, 2)), -1), -1), -1)}, With({cm: If(sm < 0 || em < 0 || em <= sm, Blank(), Max(0, em - sm - Coalesce(EtWorkingInput.Value, 0) - Coalesce(EtCommutingInput.Value, 0) - Coalesce(EtWaitingInput.Value, 0) - Coalesce(EtOtherInput.Value, 0)))}, If(IsBlank(cm), "Not calculated. Enter start and end times as HH:MM, with the end time after the start time.", Text(Round(cm / 60, 2), "0.00") & " hours"))))
+                    =With({st: Trim(EtStartInput.Text), en: Trim(EtEndInput.Text), zs: Trim(EtTimeZoneInput.Text), ze: Trim(EtEndTimeZoneInput.Text)}, With({sm: If(Len(st) = 5 && Mid(st, 3, 1) = ":", IfError(If(Value(Left(st, 2)) >= 0 && Value(Left(st, 2)) < 24 && Value(Right(st, 2)) >= 0 && Value(Right(st, 2)) < 60, Value(Left(st, 2)) * 60 + Value(Right(st, 2)), -1), -1), -1), em: If(Len(en) = 5 && Mid(en, 3, 1) = ":", IfError(If(Value(Left(en, 2)) >= 0 && Value(Left(en, 2)) < 24 && Value(Right(en, 2)) >= 0 && Value(Right(en, 2)) < 60, Value(Left(en, 2)) * 60 + Value(Right(en, 2)), -1), -1), -1)}, With({so: If(Len(zs) = 0, 0, If(Len(zs) = 6 && (Left(zs, 1) = "+" || Left(zs, 1) = "-") && Mid(zs, 4, 1) = ":", IfError(If(Value(Mid(zs, 2, 2)) >= 0 && Value(Mid(zs, 2, 2)) <= 14 && Value(Right(zs, 2)) >= 0 && Value(Right(zs, 2)) < 60, If(Left(zs, 1) = "-", -1, 1) * (Value(Mid(zs, 2, 2)) * 60 + Value(Right(zs, 2))), -999999), -999999), -999999)), eo: If(Len(ze) = 0, 0, If(Len(ze) = 6 && (Left(ze, 1) = "+" || Left(ze, 1) = "-") && Mid(ze, 4, 1) = ":", IfError(If(Value(Mid(ze, 2, 2)) >= 0 && Value(Mid(ze, 2, 2)) <= 14 && Value(Right(ze, 2)) >= 0 && Value(Right(ze, 2)) < 60, If(Left(ze, 1) = "-", -1, 1) * (Value(Mid(ze, 2, 2)) * 60 + Value(Right(ze, 2))), -999999), -999999), -999999))}, With({dd: If(IsBlank(EtDateInput.SelectedDate) || IsBlank(EtEndDateInput.SelectedDate), -1, DateDiff(EtDateInput.SelectedDate, EtEndDateInput.SelectedDate, TimeUnit.Days))}, With({tm: If(sm < 0 || em < 0 || dd < 0 || so = -999999 || eo = -999999, -1, dd * 1440 + em - sm - (eo - so))}, With({cm: If(tm <= 0, Blank(), Max(0, tm - Coalesce(EtWorkingInput.Value, 0) - Coalesce(EtCommutingInput.Value, 0) - Coalesce(EtWaitingInput.Value, 0) - Coalesce(EtOtherInput.Value, 0)))}, If(IsBlank(cm), "Not calculated. Enter start and end times as HH:MM, with the end time after the start time.", Text(Round(cm / 60, 2), "0.00") & " hours")))))))
                   Width: |-
                     =Parent.Width
             - EtDescriptionLabel:
@@ -204,14 +227,14 @@ Screens:
                 Control: ModernText
                 Properties:
                   Text: |-
-                    ="Time zone (optional)"
+                    ="Start time zone as UTC offset (optional, for example +05:30)"
                   Width: |-
                     =Parent.Width
             - EtTimeZoneInput:
                 Control: ModernTextInput
                 Properties:
                   AccessibleLabel: |-
-                    ="Time zone (optional)"
+                    ="Start time zone as UTC offset (optional, for example +05:30)"
                   Default: |-
                     =If(IsBlank(EtEditRecord), "", EtEditRecord.StartTimeZone)
                   DisplayMode: |-
@@ -219,7 +242,30 @@ Screens:
                   MaxLength: |-
                     =50
                   Placeholder: |-
-                    ="For example: Eastern"
+                    ="For example: +05:30"
+                  Width: |-
+                    =320
+            # AB#590ca33f, ST-031 criterion 2: an end time zone can differ from the start time zone. Each zone is a UTC offset (+HH:MM or -HH:MM); a blank zone counts as the local time used for the times. The duration subtracts the offset difference.
+            - EtEndTimeZoneLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="End time zone as UTC offset (optional, for example -08:00)"
+                  Width: |-
+                    =Parent.Width
+            - EtEndTimeZoneInput:
+                Control: ModernTextInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="End time zone as UTC offset (optional, for example -08:00)"
+                  Default: |-
+                    =If(IsBlank(EtEditRecord), "", EtEditRecord.EndTimeZone)
+                  DisplayMode: |-
+                    =If(EtCanEdit, DisplayMode.Edit, DisplayMode.Disabled)
+                  MaxLength: |-
+                    =50
+                  Placeholder: |-
+                    ="For example: -08:00"
                   Width: |-
                     =320
             - EtWorkingLabel:
@@ -324,6 +370,7 @@ Screens:
                     ="Type a justification if one is needed"
                   Width: |-
                     =320
+            # AB#590ca33f, ST-031 criterion 2: the elapsed time is computed on the UTC-adjusted times (local time minus the entered UTC offset), so a trip across time zones gets the correct duration. An invalid zone gives -1 and the record is not saved.
             # AB#590ca33f, ST-028 criterion 1 and 2: Save adds a new record or saves changes to the record being edited. Missing required fields are flagged and nothing is saved.
             - EtSaveButton:
                 Control: ModernButton
@@ -339,23 +386,27 @@ Screens:
                     Set(EtEndText, Trim(EtEndInput.Text));
                     Set(EtStartMin, If(Len(EtStartText) = 5 && Mid(EtStartText, 3, 1) = ":", IfError(If(Value(Left(EtStartText, 2)) >= 0 && Value(Left(EtStartText, 2)) < 24 && Value(Right(EtStartText, 2)) >= 0 && Value(Right(EtStartText, 2)) < 60, Value(Left(EtStartText, 2)) * 60 + Value(Right(EtStartText, 2)), -1), -1), -1));
                     Set(EtEndMin, If(Len(EtEndText) = 5 && Mid(EtEndText, 3, 1) = ":", IfError(If(Value(Left(EtEndText, 2)) >= 0 && Value(Left(EtEndText, 2)) < 24 && Value(Right(EtEndText, 2)) >= 0 && Value(Right(EtEndText, 2)) < 60, Value(Left(EtEndText, 2)) * 60 + Value(Right(EtEndText, 2)), -1), -1), -1));
-                    Set(EtCredit, If(EtStartMin < 0 || EtEndMin < 0 || EtEndMin <= EtStartMin, Blank(), Max(0, EtEndMin - EtStartMin - Coalesce(EtWorkingInput.Value, 0) - Coalesce(EtCommutingInput.Value, 0) - Coalesce(EtWaitingInput.Value, 0) - Coalesce(EtOtherInput.Value, 0))));
+                    Set(EtDayDiff, If(IsBlank(EtDateInput.SelectedDate) || IsBlank(EtEndDateInput.SelectedDate), -1, DateDiff(EtDateInput.SelectedDate, EtEndDateInput.SelectedDate, TimeUnit.Days)));
+                    Set(EtStartOff, If(Len(Trim(EtTimeZoneInput.Text)) = 0, 0, If(Len(Trim(EtTimeZoneInput.Text)) = 6 && (Left(Trim(EtTimeZoneInput.Text), 1) = "+" || Left(Trim(EtTimeZoneInput.Text), 1) = "-") && Mid(Trim(EtTimeZoneInput.Text), 4, 1) = ":", IfError(If(Value(Mid(Trim(EtTimeZoneInput.Text), 2, 2)) >= 0 && Value(Mid(Trim(EtTimeZoneInput.Text), 2, 2)) <= 14 && Value(Right(Trim(EtTimeZoneInput.Text), 2)) >= 0 && Value(Right(Trim(EtTimeZoneInput.Text), 2)) < 60, If(Left(Trim(EtTimeZoneInput.Text), 1) = "-", -1, 1) * (Value(Mid(Trim(EtTimeZoneInput.Text), 2, 2)) * 60 + Value(Right(Trim(EtTimeZoneInput.Text), 2))), -999999), -999999), -999999)));
+                    Set(EtEndOff, If(Len(Trim(EtEndTimeZoneInput.Text)) = 0, 0, If(Len(Trim(EtEndTimeZoneInput.Text)) = 6 && (Left(Trim(EtEndTimeZoneInput.Text), 1) = "+" || Left(Trim(EtEndTimeZoneInput.Text), 1) = "-") && Mid(Trim(EtEndTimeZoneInput.Text), 4, 1) = ":", IfError(If(Value(Mid(Trim(EtEndTimeZoneInput.Text), 2, 2)) >= 0 && Value(Mid(Trim(EtEndTimeZoneInput.Text), 2, 2)) <= 14 && Value(Right(Trim(EtEndTimeZoneInput.Text), 2)) >= 0 && Value(Right(Trim(EtEndTimeZoneInput.Text), 2)) < 60, If(Left(Trim(EtEndTimeZoneInput.Text), 1) = "-", -1, 1) * (Value(Mid(Trim(EtEndTimeZoneInput.Text), 2, 2)) * 60 + Value(Right(Trim(EtEndTimeZoneInput.Text), 2))), -999999), -999999), -999999)));
+                    Set(EtElapsedMin, If(EtStartMin < 0 || EtEndMin < 0 || EtDayDiff < 0 || EtStartOff = -999999 || EtEndOff = -999999, -1, EtDayDiff * 1440 + EtEndMin - EtStartMin - (EtEndOff - EtStartOff)));
+                    Set(EtCredit, If(EtElapsedMin <= 0, Blank(), Max(0, EtElapsedMin - Coalesce(EtWorkingInput.Value, 0) - Coalesce(EtCommutingInput.Value, 0) - Coalesce(EtWaitingInput.Value, 0) - Coalesce(EtOtherInput.Value, 0))));
                     If(
                         !EtCanEdit,
                         Notify("Travel records can be changed only on your own request before it is submitted.", NotificationType.Error),
                         If(
-                            IsBlank(EtDateInput.SelectedDate) || IsBlank(Trim(EtStartInput.Text)) || IsBlank(Trim(EtEndInput.Text)) || IsBlank(EtCredit) || IsBlank(Trim(EtDescriptionInput.Text)) || Min(Coalesce(EtWorkingInput.Value, 0), Coalesce(EtCommutingInput.Value, 0), Coalesce(EtWaitingInput.Value, 0), Coalesce(EtOtherInput.Value, 0)) < 0,
+                            IsBlank(EtDateInput.SelectedDate) || IsBlank(EtEndDateInput.SelectedDate) || IsBlank(Trim(EtStartInput.Text)) || IsBlank(Trim(EtEndInput.Text)) || IsBlank(EtCredit) || IsBlank(Trim(EtDescriptionInput.Text)) || Min(Coalesce(EtWorkingInput.Value, 0), Coalesce(EtCommutingInput.Value, 0), Coalesce(EtWaitingInput.Value, 0), Coalesce(EtOtherInput.Value, 0)) < 0,
                             Set(EtShowErrors, true);
-                            Notify("Complete all required fields. Times must be HH:MM, and the end time must be after the start time.", NotificationType.Error),
-                            Patch(CTT_EstimatedTravelDetails, If(IsBlank(EtEditRecord), Defaults(CTT_EstimatedTravelDetails), EtEditRecord), {RequestId: EstimatedTravelRequest.RequestNumber, StartDate: EtDateInput.SelectedDate, EndDate: EtDateInput.SelectedDate, StartTime: Trim(EtStartInput.Text), EndTime: Trim(EtEndInput.Text), StartTimeZone: Trim(EtTimeZoneInput.Text), EndTimeZone: Trim(EtTimeZoneInput.Text), ActivityDescription: Trim(EtDescriptionInput.Text), WorkingMinutes: Coalesce(EtWorkingInput.Value, 0), CommutingMinutes: Coalesce(EtCommutingInput.Value, 0), WaitingMinutes: Coalesce(EtWaitingInput.Value, 0), OtherMinutes: Coalesce(EtOtherInput.Value, 0), CreditableMinutes: EtCredit, Justification: Trim(EtJustificationInput.Text)});
+                            Notify("Complete all required fields. Times must be HH:MM, time zones must be blank or UTC offsets such as +05:30, and the travel end must be after the travel start.", NotificationType.Error),
+                            Patch(CTT_EstimatedTravelDetails, If(IsBlank(EtEditRecord), Defaults(CTT_EstimatedTravelDetails), EtEditRecord), {RequestId: EstimatedTravelRequest.RequestNumber, StartDate: EtDateInput.SelectedDate, EndDate: EtEndDateInput.SelectedDate, StartTime: Trim(EtStartInput.Text), EndTime: Trim(EtEndInput.Text), StartTimeZone: Trim(EtTimeZoneInput.Text), EndTimeZone: Trim(EtEndTimeZoneInput.Text), ActivityDescription: Trim(EtDescriptionInput.Text), WorkingMinutes: Coalesce(EtWorkingInput.Value, 0), CommutingMinutes: Coalesce(EtCommutingInput.Value, 0), WaitingMinutes: Coalesce(EtWaitingInput.Value, 0), OtherMinutes: Coalesce(EtOtherInput.Value, 0), CreditableMinutes: EtCredit, Justification: Trim(EtJustificationInput.Text)});
                             If(
                                 IsEmpty(Errors(CTT_EstimatedTravelDetails)),
                                 Set(EtEditRecord, Blank());
                                 Set(EtShowErrors, false);
-                                Reset(EtDateInput);
+                                Reset(EtDateInput); Reset(EtEndDateInput);
                                 Reset(EtStartInput);
                                 Reset(EtEndInput);
-                                Reset(EtTimeZoneInput);
+                                Reset(EtTimeZoneInput); Reset(EtEndTimeZoneInput);
                                 Reset(EtWorkingInput);
                                 Reset(EtCommutingInput);
                                 Reset(EtWaitingInput);
@@ -379,10 +430,10 @@ Screens:
                   OnSelect: |-
                     =Set(EtEditRecord, Blank());
                     Set(EtShowErrors, false);
-                    Reset(EtDateInput);
+                    Reset(EtDateInput); Reset(EtEndDateInput);
                     Reset(EtStartInput);
                     Reset(EtEndInput);
-                    Reset(EtTimeZoneInput);
+                    Reset(EtTimeZoneInput); Reset(EtEndTimeZoneInput);
                     Reset(EtWorkingInput);
                     Reset(EtCommutingInput);
                     Reset(EtWaitingInput);
@@ -422,7 +473,7 @@ Screens:
                       Control: ModernText
                       Properties:
                         Text: |-
-                          ="Travel on " & Text(ThisItem.StartDate, "yyyy-mm-dd") & ", " & ThisItem.StartTime & " to " & ThisItem.EndTime & ": " & ThisItem.ActivityDescription & ". Creditable hours: " & Text(Round(ThisItem.CreditableMinutes / 60, 2), "0.00")
+                          ="Travel " & Text(ThisItem.StartDate, "yyyy-mm-dd") & " " & ThisItem.StartTime & " to " & Text(ThisItem.EndDate, "yyyy-mm-dd") & " " & ThisItem.EndTime & ": " & ThisItem.ActivityDescription & ". Creditable hours: " & Text(Round(ThisItem.CreditableMinutes / 60, 2), "0.00")
                         Width: |-
                           =Parent.TemplateWidth
                   - EtRecordActions:
