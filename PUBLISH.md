@@ -2,6 +2,14 @@
 
 Written by nCode for this change. Every step names the Microsoft page it follows.
 
+## Verify in Studio
+
+Play the app in Power Apps Studio and check each of these:
+
+- On the estimated-travel screen, leave each required field blank in turn and select Add record; confirm the corresponding field is visibly indicated and no record is saved.
+- Enter valid start/end times and non-creditable minutes; confirm the displayed creditable hours recalculate and cannot be typed.
+- After the save formula is syntactically valid and the persistence source is connected, add, edit, and remove a record and confirm the success/error notifications and saved list state.
+
 ## Connect these SharePoint lists in Studio
 
 This change uses lists the app is not connected to. After importing the app, open Data > Add data > SharePoint, choose the site and add each one. Until then the formulas that use them show errors:

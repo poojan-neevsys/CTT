@@ -1,0 +1,468 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+#
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+#
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  EstimatedTravelScreen:
+    Properties:
+      Fill: |-
+        =RGBA(255, 255, 255, 1)
+      LoadingSpinnerColor: |-
+        =RGBA(0, 120, 212, 1)
+      # AB#590ca33f, ST-028 criterion 1: records can be changed only on the signed-in Employee's own request while it is still a Draft (not submitted).
+      # Assumption: a request whose Status is "Draft" is not yet submitted; saving the request as "New" submits it.
+      OnVisible: |-
+        =Set(EtCanEdit, HasRoleEmployee && IsSignedIn && !IsBlank(EstimatedTravelRequest) && EstimatedTravelRequest.Status = "Draft" && EstimatedTravelRequest.TravelerEmail = User().Email);
+        Set(EtShowErrors, false);
+        Set(EtEditRecord, Blank())
+    Children:
+      - EtBody:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: |-
+              =RGBA(245, 245, 245, 1)
+            Height: |-
+              =Parent.Height
+            LayoutAlignItems: |-
+              =LayoutAlignItems.Stretch
+            LayoutDirection: |-
+              =LayoutDirection.Vertical
+            LayoutGap: |-
+              =12
+            LayoutOverflowY: |-
+              =LayoutOverflow.Scroll
+            PaddingBottom: |-
+              =16
+            PaddingLeft: |-
+              =16
+            PaddingRight: |-
+              =16
+            PaddingTop: |-
+              =16
+            Width: |-
+              =Parent.Width
+          Children:
+            - EtHeaderText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Estimated travel activity records"
+                  Width: |-
+                    =Parent.Width
+            - EtRequestText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="Request number (read-only)"
+                  Text: |-
+                    ="Request " & EstimatedTravelRequest.RequestNumber & If(EtCanEdit, "", " (records cannot be changed)")
+                  Width: |-
+                    =Parent.Width
+            # AB#590ca33f, ST-028 criterion 2: the planned travel date, creditable time, start time, end time and activity description are required.
+            - EtDateLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Planned travel date (required)"
+                  Width: |-
+                    =Parent.Width
+            - EtDateInput:
+                Control: ModernDatePicker
+                Properties:
+                  AccessibleLabel: |-
+                    ="Planned travel date (required)"
+                  DefaultDate: |-
+                    =If(IsBlank(EtEditRecord), Blank(), EtEditRecord.StartDate)
+                  DisplayMode: |-
+                    =If(EtCanEdit, DisplayMode.Edit, DisplayMode.Disabled)
+                  Placeholder: |-
+                    ="Select the planned travel date"
+                  ValidationState: |-
+                    =If(EtShowErrors && IsBlank(EtDateInput.SelectedDate), ValidationState.Error, ValidationState.None)
+                  Width: |-
+                    =320
+            - EtStartLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Start time (required, HH:MM)"
+                  Width: |-
+                    =Parent.Width
+            - EtStartInput:
+                Control: ModernTextInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Start time (required, HH:MM)"
+                  Default: |-
+                    =If(IsBlank(EtEditRecord), "", EtEditRecord.StartTime)
+                  DisplayMode: |-
+                    =If(EtCanEdit, DisplayMode.Edit, DisplayMode.Disabled)
+                  MaxLength: |-
+                    =5
+                  Placeholder: |-
+                    ="For example: 08:30"
+                  Required: |-
+                    =true
+                  ValidationState: |-
+                    =If(EtShowErrors && IsBlank(Trim(EtStartInput.Text)), ValidationState.Error, ValidationState.None)
+                  Width: |-
+                    =320
+            - EtEndLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="End time (required, HH:MM)"
+                  Width: |-
+                    =Parent.Width
+            - EtEndInput:
+                Control: ModernTextInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="End time (required, HH:MM)"
+                  Default: |-
+                    =If(IsBlank(EtEditRecord), "", EtEditRecord.EndTime)
+                  DisplayMode: |-
+                    =If(EtCanEdit, DisplayMode.Edit, DisplayMode.Disabled)
+                  MaxLength: |-
+                    =5
+                  Placeholder: |-
+                    ="For example: 17:00"
+                  Required: |-
+                    =true
+                  ValidationState: |-
+                    =If(EtShowErrors && IsBlank(Trim(EtEndInput.Text)), ValidationState.Error, ValidationState.None)
+                  Width: |-
+                    =320
+            # AB#590ca33f, ST-028 criterion 3: the creditable hours are calculated from the start and end times and the non-creditable minutes; they are not typed.
+            # Assumption: creditable minutes = end minus start, minus regular working, commuting, waiting and other non-creditable minutes (never below 0).
+            - EtCreditableLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Creditable hours (calculated)"
+                  Width: |-
+                    =Parent.Width
+            - EtCreditableText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="Creditable hours (calculated, read-only)"
+                  Text: |-
+                    =With({st: Trim(EtStartInput.Text), en: Trim(EtEndInput.Text)}, With({sm: If(Len(st) = 5 && Mid(st, 3, 1) = ":", IfError(If(Value(Left(st, 2)) >= 0 && Value(Left(st, 2)) < 24 && Value(Right(st, 2)) >= 0 && Value(Right(st, 2)) < 60, Value(Left(st, 2)) * 60 + Value(Right(st, 2)), -1), -1), -1), em: If(Len(en) = 5 && Mid(en, 3, 1) = ":", IfError(If(Value(Left(en, 2)) >= 0 && Value(Left(en, 2)) < 24 && Value(Right(en, 2)) >= 0 && Value(Right(en, 2)) < 60, Value(Left(en, 2)) * 60 + Value(Right(en, 2)), -1), -1), -1)}, With({cm: If(sm < 0 || em < 0 || em <= sm, Blank(), Max(0, em - sm - Coalesce(EtWorkingInput.Value, 0) - Coalesce(EtCommutingInput.Value, 0) - Coalesce(EtWaitingInput.Value, 0) - Coalesce(EtOtherInput.Value, 0)))}, If(IsBlank(cm), "Not calculated. Enter start and end times as HH:MM, with the end time after the start time.", Text(Round(cm / 60, 2), "0.00") & " hours"))))
+                  Width: |-
+                    =Parent.Width
+            - EtDescriptionLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Activity description (required)"
+                  Width: |-
+                    =Parent.Width
+            - EtDescriptionInput:
+                Control: ModernTextInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Activity description (required)"
+                  Default: |-
+                    =If(IsBlank(EtEditRecord), "", EtEditRecord.ActivityDescription)
+                  DisplayMode: |-
+                    =If(EtCanEdit, DisplayMode.Edit, DisplayMode.Disabled)
+                  MaxLength: |-
+                    =500
+                  Placeholder: |-
+                    ="Describe the travel activity"
+                  Required: |-
+                    =true
+                  ValidationState: |-
+                    =If(EtShowErrors && IsBlank(Trim(EtDescriptionInput.Text)), ValidationState.Error, ValidationState.None)
+                  Width: |-
+                    =320
+            # Time zone, working, commuting, waiting, other and justification are optional in this form (required only in some cases).
+            - EtTimeZoneLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Time zone (optional)"
+                  Width: |-
+                    =Parent.Width
+            - EtTimeZoneInput:
+                Control: ModernTextInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Time zone (optional)"
+                  Default: |-
+                    =If(IsBlank(EtEditRecord), "", EtEditRecord.StartTimeZone)
+                  DisplayMode: |-
+                    =If(EtCanEdit, DisplayMode.Edit, DisplayMode.Disabled)
+                  MaxLength: |-
+                    =50
+                  Placeholder: |-
+                    ="For example: Eastern"
+                  Width: |-
+                    =320
+            - EtWorkingLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Regular working time in minutes (optional)"
+                  Width: |-
+                    =Parent.Width
+            - EtWorkingInput:
+                Control: ModernNumberInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Regular working time in minutes (optional)"
+                  Default: |-
+                    =If(IsBlank(EtEditRecord), 0, Coalesce(EtEditRecord.WorkingMinutes, 0))
+                  DisplayMode: |-
+                    =If(EtCanEdit, DisplayMode.Edit, DisplayMode.Disabled)
+                  Min: |-
+                    =0
+                  Width: |-
+                    =320
+            - EtCommutingLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Applicable commuting time in minutes (optional)"
+                  Width: |-
+                    =Parent.Width
+            - EtCommutingInput:
+                Control: ModernNumberInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Applicable commuting time in minutes (optional)"
+                  Default: |-
+                    =If(IsBlank(EtEditRecord), 0, Coalesce(EtEditRecord.CommutingMinutes, 0))
+                  DisplayMode: |-
+                    =If(EtCanEdit, DisplayMode.Edit, DisplayMode.Disabled)
+                  Min: |-
+                    =0
+                  Width: |-
+                    =320
+            - EtWaitingLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Non-creditable waiting time in minutes (optional)"
+                  Width: |-
+                    =Parent.Width
+            - EtWaitingInput:
+                Control: ModernNumberInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Non-creditable waiting time in minutes (optional)"
+                  Default: |-
+                    =If(IsBlank(EtEditRecord), 0, Coalesce(EtEditRecord.WaitingMinutes, 0))
+                  DisplayMode: |-
+                    =If(EtCanEdit, DisplayMode.Edit, DisplayMode.Disabled)
+                  Min: |-
+                    =0
+                  Width: |-
+                    =320
+            - EtOtherLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Other non-creditable time in minutes (optional)"
+                  Width: |-
+                    =Parent.Width
+            - EtOtherInput:
+                Control: ModernNumberInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Other non-creditable time in minutes (optional)"
+                  Default: |-
+                    =If(IsBlank(EtEditRecord), 0, Coalesce(EtEditRecord.OtherMinutes, 0))
+                  DisplayMode: |-
+                    =If(EtCanEdit, DisplayMode.Edit, DisplayMode.Disabled)
+                  Min: |-
+                    =0
+                  Width: |-
+                    =320
+            - EtJustificationLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Justification (optional)"
+                  Width: |-
+                    =Parent.Width
+            - EtJustificationInput:
+                Control: ModernTextInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Justification (optional)"
+                  Default: |-
+                    =If(IsBlank(EtEditRecord), "", EtEditRecord.Justification)
+                  DisplayMode: |-
+                    =If(EtCanEdit, DisplayMode.Edit, DisplayMode.Disabled)
+                  MaxLength: |-
+                    =500
+                  Placeholder: |-
+                    ="Type a justification if one is needed"
+                  Width: |-
+                    =320
+            # AB#590ca33f, ST-028 criterion 1 and 2: Save adds a new record or saves changes to the record being edited. Missing required fields are flagged and nothing is saved.
+            - EtSaveButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    =If(IsBlank(EtEditRecord), "Add travel record", "Save travel record changes")
+                  Appearance: |-
+                    =ButtonAppearance.Primary
+                  DisplayMode: |-
+                    =If(EtCanEdit, DisplayMode.Edit, DisplayMode.Disabled)
+                  OnSelect: |-
+                    =Set(EtStartText, Trim(EtStartInput.Text));
+                    Set(EtEndText, Trim(EtEndInput.Text));
+                    Set(EtStartMin, If(Len(EtStartText) = 5 && Mid(EtStartText, 3, 1) = ":", IfError(If(Value(Left(EtStartText, 2)) >= 0 && Value(Left(EtStartText, 2)) < 24 && Value(Right(EtStartText, 2)) >= 0 && Value(Right(EtStartText, 2)) < 60, Value(Left(EtStartText, 2)) * 60 + Value(Right(EtStartText, 2)), -1), -1), -1));
+                    Set(EtEndMin, If(Len(EtEndText) = 5 && Mid(EtEndText, 3, 1) = ":", IfError(If(Value(Left(EtEndText, 2)) >= 0 && Value(Left(EtEndText, 2)) < 24 && Value(Right(EtEndText, 2)) >= 0 && Value(Right(EtEndText, 2)) < 60, Value(Left(EtEndText, 2)) * 60 + Value(Right(EtEndText, 2)), -1), -1), -1));
+                    Set(EtCredit, If(EtStartMin < 0 || EtEndMin < 0 || EtEndMin <= EtStartMin, Blank(), Max(0, EtEndMin - EtStartMin - Coalesce(EtWorkingInput.Value, 0) - Coalesce(EtCommutingInput.Value, 0) - Coalesce(EtWaitingInput.Value, 0) - Coalesce(EtOtherInput.Value, 0))));
+                    If(
+                        !EtCanEdit,
+                        Notify("Travel records can be changed only on your own request before it is submitted.", NotificationType.Error),
+                        If(
+                            IsBlank(EtDateInput.SelectedDate) || IsBlank(Trim(EtStartInput.Text)) || IsBlank(Trim(EtEndInput.Text)) || IsBlank(EtCredit) || IsBlank(Trim(EtDescriptionInput.Text)) || Min(Coalesce(EtWorkingInput.Value, 0), Coalesce(EtCommutingInput.Value, 0), Coalesce(EtWaitingInput.Value, 0), Coalesce(EtOtherInput.Value, 0)) < 0,
+                            Set(EtShowErrors, true);
+                            Notify("Complete all required fields. Times must be HH:MM, and the end time must be after the start time.", NotificationType.Error),
+                            Patch(CTT_EstimatedTravelDetails, If(IsBlank(EtEditRecord), Defaults(CTT_EstimatedTravelDetails), EtEditRecord), {RequestId: EstimatedTravelRequest.RequestNumber, StartDate: EtDateInput.SelectedDate, EndDate: EtDateInput.SelectedDate, StartTime: Trim(EtStartInput.Text), EndTime: Trim(EtEndInput.Text), StartTimeZone: Trim(EtTimeZoneInput.Text), EndTimeZone: Trim(EtTimeZoneInput.Text), ActivityDescription: Trim(EtDescriptionInput.Text), WorkingMinutes: Coalesce(EtWorkingInput.Value, 0), CommutingMinutes: Coalesce(EtCommutingInput.Value, 0), WaitingMinutes: Coalesce(EtWaitingInput.Value, 0), OtherMinutes: Coalesce(EtOtherInput.Value, 0), CreditableMinutes: EtCredit, Justification: Trim(EtJustificationInput.Text)});
+                            If(
+                                IsEmpty(Errors(CTT_EstimatedTravelDetails)),
+                                Set(EtEditRecord, Blank());
+                                Set(EtShowErrors, false);
+                                Reset(EtDateInput);
+                                Reset(EtStartInput);
+                                Reset(EtEndInput);
+                                Reset(EtTimeZoneInput);
+                                Reset(EtWorkingInput);
+                                Reset(EtCommutingInput);
+                                Reset(EtWaitingInput);
+                                Reset(EtOtherInput);
+                                Reset(EtDescriptionInput);
+                                Reset(EtJustificationInput);
+                                Notify("Travel record saved.", NotificationType.Success),
+                                Notify("Not saved. Try again.", NotificationType.Error)
+                            )
+                        )
+                    )
+                  Text: |-
+                    =If(IsBlank(EtEditRecord), "Add record", "Save changes")
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
+            - EtCancelButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Cancel editing travel record"
+                  OnSelect: |-
+                    =Set(EtEditRecord, Blank());
+                    Set(EtShowErrors, false);
+                    Reset(EtDateInput);
+                    Reset(EtStartInput);
+                    Reset(EtEndInput);
+                    Reset(EtTimeZoneInput);
+                    Reset(EtWorkingInput);
+                    Reset(EtCommutingInput);
+                    Reset(EtWaitingInput);
+                    Reset(EtOtherInput);
+                    Reset(EtDescriptionInput);
+                    Reset(EtJustificationInput)
+                  Text: |-
+                    ="Cancel"
+                  Visible: |-
+                    =!IsBlank(EtEditRecord)
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
+            # AB#590ca33f, ST-028 criterion 1: records are listed with edit and remove actions; remove deletes the record from the request.
+            - EtRecordsHeaderText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Travel records for this request"
+                  Width: |-
+                    =Parent.Width
+            - EtRecordsGallery:
+                Control: Gallery
+                Variant: Vertical
+                Properties:
+                  AccessibleLabel: |-
+                    ="Travel records for this request"
+                  AlignInContainer: |-
+                    =AlignInContainer.Stretch
+                  Height: |-
+                    =320
+                  Items: |-
+                    =Filter(CTT_EstimatedTravelDetails, RequestId = EstimatedTravelRequest.RequestNumber)
+                  TemplateSize: |-
+                    =96
+                Children:
+                  - EtRecordRowText:
+                      Control: ModernText
+                      Properties:
+                        Text: |-
+                          ="Travel on " & Text(ThisItem.StartDate, "yyyy-mm-dd") & ", " & ThisItem.StartTime & " to " & ThisItem.EndTime & ": " & ThisItem.ActivityDescription & ". Creditable hours: " & Text(Round(ThisItem.CreditableMinutes / 60, 2), "0.00")
+                        Width: |-
+                          =Parent.TemplateWidth
+                  - EtRecordActions:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: |-
+                          =LayoutDirection.Horizontal
+                        LayoutGap: |-
+                          =8
+                        Width: |-
+                          =Parent.TemplateWidth
+                      Children:
+                        - EtRecordEditButton:
+                            Control: ModernButton
+                            Properties:
+                              AccessibleLabel: |-
+                                ="Edit travel record"
+                              Appearance: |-
+                                =ButtonAppearance.Secondary
+                              DisplayMode: |-
+                                =If(EtCanEdit, DisplayMode.Edit, DisplayMode.Disabled)
+                              OnSelect: |-
+                                =Set(EtEditRecord, ThisItem);
+                                Set(EtShowErrors, false)
+                              Text: |-
+                                ="Edit"
+                              Width: |-
+                                =Max(96, 40 + 9 * Len(Self.Text))
+                        - EtRecordRemoveButton:
+                            Control: ModernButton
+                            Properties:
+                              AccessibleLabel: |-
+                                ="Remove travel record"
+                              Appearance: |-
+                                =ButtonAppearance.Secondary
+                              DisplayMode: |-
+                                =If(EtCanEdit, DisplayMode.Edit, DisplayMode.Disabled)
+                              OnSelect: |-
+                                =If(
+                                    !EtCanEdit,
+                                    Notify("Travel records can be changed only on your own request before it is submitted.", NotificationType.Error),
+                                    Remove(CTT_EstimatedTravelDetails, ThisItem);
+                                    If(IsEmpty(Errors(CTT_EstimatedTravelDetails)), Notify("Travel record removed.", NotificationType.Success), Notify("Not removed. Try again.", NotificationType.Error))
+                                )
+                              Text: |-
+                                ="Remove"
+                              Width: |-
+                                =Max(96, 40 + 9 * Len(Self.Text))
+            - EtBackButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Back to pre-travel request"
+                  OnSelect: |-
+                    =Navigate(PreTravelRequestScreen, ScreenTransition.None)
+                  Text: |-
+                    ="Back"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))

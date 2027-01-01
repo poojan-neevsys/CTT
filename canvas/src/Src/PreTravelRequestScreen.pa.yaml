@@ -476,6 +476,23 @@ Screens:
                     ="Save request"
                   Width: |-
                     =Max(96, 40 + 9 * Len(Self.Text))
+            # AB#590ca33f, ST-028 criterion 1: estimated travel records are managed on a saved draft. Assumption: the button opens only once a draft exists, so the records have a request number to attach to.
+            - PreTravelEstimatedTravelButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Manage estimated travel records"
+                  Appearance: |-
+                    =ButtonAppearance.Secondary
+                  DisplayMode: |-
+                    =If(HasRoleEmployee && IsSignedIn && !IsBlank(DraftToResume), DisplayMode.Edit, DisplayMode.Disabled)
+                  OnSelect: |-
+                    =Set(EstimatedTravelRequest, DraftToResume);
+                    Navigate(EstimatedTravelScreen, ScreenTransition.None)
+                  Text: |-
+                    ="Estimated travel"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
             - PreTravelBackButton:
                 Control: ModernButton
                 Properties:
