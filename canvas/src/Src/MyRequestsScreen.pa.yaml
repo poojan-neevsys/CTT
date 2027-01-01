@@ -136,6 +136,74 @@ Screens:
                     ="Selected request: " & SelectedRequestNumber
                   Width: |-
                     =Parent.Width
+            # AB#590ca33f, ST-039 criterion 1 and 2 (UR-028): the current approver of the selected request can change its Supervisor or Travel Authorizing Official, and route the request to another authorized approver.
+            # Assumptions: a request that awaits an approver has Status "New"; the authorized approvers are the active Employees holding the matching approver role; the current approver must be the signed-in user.
+            - ReassignRoleLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Approver to change"
+                  Width: |-
+                    =Parent.Width
+            - ReassignRoleDropdown:
+                Control: ModernDropdown
+                Properties:
+                  AccessibleLabel: |-
+                    ="Approver to change"
+                  ItemDisplayText: |-
+                    =ThisItem.Value
+                  Items: |-
+                    =Table({Value: "Supervisor"}, {Value: "Travel Authorizing Official"})
+                  Width: |-
+                    =320
+            - ReassignApproverLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="New approver"
+                  Width: |-
+                    =Parent.Width
+            - ReassignApproverDropdown:
+                Control: ModernDropdown
+                Properties:
+                  AccessibleLabel: |-
+                    ="New approver"
+                  ItemDisplayText: |-
+                    =ThisItem.DisplayName
+                  Items: |-
+                    =If(ReassignRoleDropdown.Selected.Value = "Supervisor", Filter(EmployeeDirectory, IsActive = true, RoleName = "Leave Approving Official (Supervisor)"), Filter(EmployeeDirectory, IsActive = true, RoleName = "Travel Authorizing Official"))
+                  Width: |-
+                    =320
+            - ReassignRequestButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Reassign selected request"
+                  Appearance: |-
+                    =ButtonAppearance.Primary
+                  DisplayMode: |-
+                    =If(IsSignedIn && (HasRoleLeaveApprovingOfficial || HasRoleTravelAuthorizingOfficial), DisplayMode.Edit, DisplayMode.Disabled)
+                  OnSelect: |-
+                    =Set(ReassignRequest, LookUp(CTT_Requests, RequestNumber = SelectedRequestNumber));
+                    Set(ReassignToSupervisor, ReassignRoleDropdown.Selected.Value = "Supervisor");
+                    If(
+                        IsBlank(ReassignRequest) || ReassignRequest.Status <> "New",
+                        Notify("Only a request that awaits an approver can be reassigned.", NotificationType.Error),
+                        IsBlank(ReassignRoleDropdown.Selected) || IsBlank(ReassignApproverDropdown.Selected) || !ReassignApproverDropdown.Selected.IsActive || ReassignApproverDropdown.Selected.RoleName <> If(ReassignToSupervisor, "Leave Approving Official (Supervisor)", "Travel Authorizing Official"),
+                        Notify("Choose an active approver with the matching role.", NotificationType.Error),
+                        !If(ReassignToSupervisor, HasRoleLeaveApprovingOfficial && ReassignRequest.SupervisorEmail = User().Email, HasRoleTravelAuthorizingOfficial && ReassignRequest.TaoEmail = User().Email),
+                        Notify("Only the current approver can reassign this request.", NotificationType.Error),
+                        If(
+                            ReassignToSupervisor,
+                            Patch(CTT_Requests, ReassignRequest, {SupervisorEmail: ReassignApproverDropdown.Selected.Email, ModifiedBy: User().Email, ModifiedDate: Now()}),
+                            Patch(CTT_Requests, ReassignRequest, {TaoEmail: ReassignApproverDropdown.Selected.Email, ModifiedBy: User().Email, ModifiedDate: Now()})
+                        );
+                        If(IsEmpty(Errors(CTT_Requests)), Notify("Request reassigned.", NotificationType.Success), Notify("Not reassigned. Try again.", NotificationType.Error))
+                    )
+                  Text: |-
+                    ="Reassign"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
             - BackToHomeFromMyRequestsButton:
                 Control: ModernButton
                 Properties:
