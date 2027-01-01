@@ -6,7 +6,9 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- Sign in as the assigned supervisor, approve a New request, and confirm the assigned Travel Authorizing Official receives an approval-required notification; simulate a notification-write failure and confirm a later approval click retries routing.
+- Click Approve on a request awaiting your decision and confirm the approval is recorded and the next approver is routed the request.
+- Click Reject with a reason on a request with an active Travel Planner authorization and confirm the employee and planner are notified and the request closes.
+- Click Return for correction on a request awaiting your decision, then confirm the requestor is notified and can continue the returned request.
 
 ## Connect these SharePoint lists in Studio
 
