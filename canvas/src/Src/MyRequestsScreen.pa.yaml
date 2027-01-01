@@ -47,8 +47,9 @@ Screens:
                     =AlignInContainer.Stretch
                   Height: |-
                     =320
+                  # AB#590ca33f, ST-041 criterion 1: the supervisor who must approve a request sees it in this list, so it can be approved and routed to the Travel Authorizing Official.
                   Items: |-
-                    =Filter(CTT_Requests, IsSignedIn && (CanViewAllRequests || TravelerEmail = User().Email))
+                    =Filter(CTT_Requests, IsSignedIn && (CanViewAllRequests || TravelerEmail = User().Email || (HasRoleLeaveApprovingOfficial && SupervisorEmail = User().Email)))
                   TemplateSize: |-
                     =48
                 Children:
@@ -129,6 +130,48 @@ Screens:
                           =Max(96, 40 + 9 * Len(Self.Text))
                         X: |-
                           =Parent.TemplateWidth - Self.Width - 232
+                  # AB#590ca33f, ST-041 criterion 1 and criterion 2 (UR-030, UAT-006): after the supervisor approves, the request is routed to the Travel Authorizing Official (TaoEmail) and that person is notified that approval is required.
+                  # Assumptions: a request awaiting supervisor approval has Status "New"; the approval is recorded in CTT_Approvals; the routing notice is a CTT_Notifications row with ProcessingStatus "Pending" that the notification flow sends; the request itself keeps Status "New".
+                  - ApproveRequestButton:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Approve request " & ThisItem.RequestNumber
+                        Appearance: |-
+                          =ButtonAppearance.Primary
+                        DisplayMode: |-
+                          =If(HasRoleLeaveApprovingOfficial && IsSignedIn && ThisItem.SupervisorEmail = User().Email, DisplayMode.Edit, DisplayMode.Disabled)
+                        OnSelect: |-
+                          =If(
+                              !(HasRoleLeaveApprovingOfficial && IsSignedIn && ThisItem.SupervisorEmail = User().Email),
+                              Notify("Only the Leave Approving Official for this request can approve it.", NotificationType.Error),
+                              If(
+                                  ThisItem.Status <> "New" || IsBlank(ThisItem.TaoEmail),
+                                  Notify("Only a request awaiting supervisor approval, with a Travel Authorizing Official, can be routed.", NotificationType.Error),
+                                  // AB#590ca33f, ST-041 criterion 1: if the routing notice already exists, the request is already routed.
+                                  !IsEmpty(Filter(CTT_Notifications, RequestId = ThisItem.RequestNumber, NotificationType = "ApprovalRequired", Recipient = ThisItem.TaoEmail)),
+                                  Notify("This request is already routed to the Travel Authorizing Official.", NotificationType.Error),
+                                  // AB#590ca33f, ST-041 criterion 1: record the approval only once. If an earlier attempt recorded it but failed to create the routing notice, this click retries the routing only.
+                                  IsEmpty(Filter(CTT_Approvals, RequestId = ThisItem.RequestNumber, ApproverEmail = User().Email, Decision = "Approved")),
+                                  Patch(CTT_Approvals, Defaults(CTT_Approvals), {RequestId: ThisItem.RequestNumber, ApproverName: User().FullName, ApproverEmail: User().Email, ApproverRole: "Leave Approving Official (Supervisor)", Decision: "Approved", DecisionDate: Now()});
+                                  If(
+                                      IsEmpty(Errors(CTT_Approvals)),
+                                      Patch(CTT_Notifications, Defaults(CTT_Notifications), {RequestId: ThisItem.RequestNumber, Recipient: ThisItem.TaoEmail, NotificationType: "ApprovalRequired", ProcessingStatus: "Pending"});
+                                      If(IsEmpty(Errors(CTT_Notifications)), Notify("Approved and routed to the Travel Authorizing Official.", NotificationType.Success), Notify("Not routed. Try again.", NotificationType.Error)),
+                                      Notify("Not saved. Try again.", NotificationType.Error)
+                                  ),
+                                  Patch(CTT_Notifications, Defaults(CTT_Notifications), {RequestId: ThisItem.RequestNumber, Recipient: ThisItem.TaoEmail, NotificationType: "ApprovalRequired", ProcessingStatus: "Pending"});
+                                  If(IsEmpty(Errors(CTT_Notifications)), Notify("Approved and routed to the Travel Authorizing Official.", NotificationType.Success), Notify("Not routed. Try again.", NotificationType.Error))
+                              )
+                          )
+                        Text: |-
+                          ="Approve"
+                        Visible: |-
+                          =ThisItem.Status = "New" && HasRoleLeaveApprovingOfficial && ThisItem.SupervisorEmail = User().Email
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))
+                        X: |-
+                          =Parent.TemplateWidth - Self.Width - 344
             - SelectedRequestText:
                 Control: ModernText
                 Properties:
