@@ -6,7 +6,8 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- Select an approved request and its Download approved form button; confirm the PDF downloads, and confirm a user without access is denied.
+- Click Correct as a user who is not the request's active Travel Authorizing Official; the action should be denied and the request should remain unchanged.
+- As the request's active Travel Authorizing Official, provide a reason and click Correct; confirm the request returns to the requestor, who can continue it and submit the correction.
 
 ## Connect these SharePoint lists in Studio
 

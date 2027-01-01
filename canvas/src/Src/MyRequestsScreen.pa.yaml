@@ -90,7 +90,8 @@ Screens:
                           =ButtonAppearance.Primary
                         OnSelect: |-
                           =If(
-                              HasRoleEmployee && ThisItem.TravelerEmail = User().Email,
+                              // AB#590ca33f, ST-049 criterion 1: an approved request is not opened for editing here.
+                              HasRoleEmployee && ThisItem.TravelerEmail = User().Email && (ThisItem.Status = "Draft" || ThisItem.Status = "Returned for Correction"),
                               Set(DraftToResume, ThisItem);
                               Navigate(PreTravelRequestScreen, ScreenTransition.None),
                               Notify("Only the Employee who saved this draft can continue it.", NotificationType.Error)
@@ -118,7 +119,7 @@ Screens:
                           =If(HasRoleEmployee && IsSignedIn && ThisItem.TravelerEmail = User().Email, DisplayMode.Edit, DisplayMode.Disabled)
                         OnSelect: |-
                           =If(
-                              !(HasRoleEmployee && IsSignedIn && ThisItem.TravelerEmail = User().Email),
+                              !(HasRoleEmployee && IsSignedIn && ThisItem.TravelerEmail = User().Email && ThisItem.Status = "Pending Employee Certification"),
                               Notify("Only the Employee who is the traveler can certify this request.", NotificationType.Error),
                               Patch(CTT_Requests, ThisItem, {Status: "New", EmployeeCertifiedDate: Now(), ModifiedBy: User().Email, ModifiedDate: Now()});
                               If(IsEmpty(Errors(CTT_Requests)), Notify("Request certified and routed for approval.", NotificationType.Success), Notify("Not certified. Try again.", NotificationType.Error))
@@ -198,6 +199,8 @@ Screens:
                                       // AB#590ca33f, ST-047 criterion 1 (UR-036): this approval is the last pre-travel approval, because the supervisor approval is required first (check above), so the request is now fully approved. The traveler and each active Travel Planner of the traveler get one "FullyApproved" notice per cycle. The duplicate check is per recipient, so a retry after a partial failure queues only the recipients that have no notice yet.
                                       If(IsEmpty(Filter(CTT_Notifications, RequestId = ThisItem.RequestNumber, NotificationType = "FullyApproved", Recipient = ThisItem.TravelerEmail, Coalesce(CycleNumber, 1) = Coalesce(ThisItem.CycleNumber, 1))), Patch(CTT_Notifications, Defaults(CTT_Notifications), {RequestId: ThisItem.RequestNumber, Recipient: ThisItem.TravelerEmail, NotificationType: "FullyApproved", ProcessingStatus: "Pending", CycleNumber: Coalesce(ThisItem.CycleNumber, 1)}));
                                           ForAll(Filter(CTT_TravelPlannerAuthorizations, EmployeeEmail = ThisItem.TravelerEmail, IsActive = true), If(IsEmpty(Filter(CTT_Notifications, RequestId = ThisItem.RequestNumber, NotificationType = "FullyApproved", Recipient = PlannerEmail, Coalesce(CycleNumber, 1) = Coalesce(ThisItem.CycleNumber, 1))), Patch(CTT_Notifications, Defaults(CTT_Notifications), {RequestId: ThisItem.RequestNumber, Recipient: PlannerEmail, NotificationType: "FullyApproved", ProcessingStatus: "Pending", CycleNumber: Coalesce(ThisItem.CycleNumber, 1)})));
+                                      // AB#590ca33f, ST-049 criterion 1 (UR-038): the request is fully approved now, so its Status becomes "Approved". Its changes are then refused except through the correction process (CorrectApprovedRequestButton).
+                                      Patch(CTT_Requests, ThisItem, {Status: "Approved", ModifiedBy: User().Email, ModifiedDate: Now()});
                                       // AB#590ca33f, ST-046 criterion 1: all pre-travel approvals are recorded (supervisor and Travel Authorizing Official), so the form is generated once for this cycle.
                                       If(
                                           !IsEmpty(Filter(CTT_Approvals, RequestId = ThisItem.RequestNumber, ApproverRole = "Leave Approving Official (Supervisor)", Decision = "Approved", Coalesce(CycleNumber, 1) = Coalesce(ThisItem.CycleNumber, 1))) && !IsEmpty(Filter(CTT_Approvals, RequestId = ThisItem.RequestNumber, ApproverRole = "Travel Authorizing Official", Decision = "Approved", Coalesce(CycleNumber, 1) = Coalesce(ThisItem.CycleNumber, 1))) && IsEmpty(Filter(CTT_Documents, RequestId = ThisItem.RequestNumber, DocumentType = "ApprovedForm", Version = Coalesce(ThisItem.CycleNumber, 1))),
@@ -218,6 +221,40 @@ Screens:
                           =Max(96, 40 + 9 * Len(Self.Text))
                         X: |-
                           =Parent.TemplateWidth - Self.Width - 456
+                  # AB#590ca33f, ST-049 criteria 1 and 2 (UR-038, BR-013, UAT-017): an approved request is changed only through this correction process. Only its own Travel Authorizing Official can start it, and a reason is required.
+                  # The request returns to the traveler with Status "Returned for Correction" and goes through the pre-travel form again (ST-044), so the change is approved again. Any other change attempt is denied and the record is not patched.
+                  - CorrectApprovedRequestButton:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Correct approved request " & ThisItem.RequestNumber
+                        Appearance: |-
+                          =ButtonAppearance.Secondary
+                        DisplayMode: |-
+                          =If(CanCorrectApprovedRequests && ThisItem.TaoEmail = User().Email, DisplayMode.Edit, DisplayMode.Disabled)
+                        OnSelect: |-
+                          =If(
+                              !(CanCorrectApprovedRequests && ThisItem.TaoEmail = User().Email && ThisItem.Status = "Approved"),
+                              Notify("Only the Travel Authorizing Official for this request can correct an approved request.", NotificationType.Error),
+                              IsBlank(Trim(DecisionReasonInput.Text)),
+                              Notify("Enter the reason for the correction.", NotificationType.Error),
+                              Patch(CTT_Notifications, Defaults(CTT_Notifications), {RequestId: ThisItem.RequestNumber, Recipient: ThisItem.TravelerEmail, NotificationType: "Returned", ProcessingStatus: "Pending", Details: Trim(DecisionReasonInput.Text)});
+                              If(
+                                  IsEmpty(Errors(CTT_Notifications)),
+                                  Patch(CTT_Requests, ThisItem, {Status: "Returned for Correction", ModifiedBy: User().Email, ModifiedDate: Now()});
+                                  Patch(CTT_StatusHistory, Defaults(CTT_StatusHistory), {RequestId: ThisItem.RequestNumber, FromStatus: "Approved", ToStatus: "Returned for Correction", ChangedBy: User().Email, ChangedDate: Now()});
+                                  If(IsEmpty(Errors(CTT_Requests)), Notify("Approved request returned to the requestor for correction.", NotificationType.Success), Notify("Not corrected. Try again.", NotificationType.Error)),
+                                  Notify("Not corrected. The requestor notice could not be queued. Try again.", NotificationType.Error)
+                              )
+                          )
+                        Text: |-
+                          ="Correct"
+                        Visible: |-
+                          =ThisItem.Status = "Approved" && CanCorrectApprovedRequests && ThisItem.TaoEmail = User().Email
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))
+                        X: |-
+                          =Parent.TemplateWidth - Self.Width - 680
             - SelectedRequestText:
                 Control: ModernText
                 Properties:
