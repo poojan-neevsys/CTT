@@ -202,7 +202,7 @@ Screens:
                   Width: |-
                     =Max(96, 40 + 9 * Len(Self.Text))
             # AB#590ca33f, ST-052 criterion 1 (UR-041): the employee enters actual travel activity dates, start and end times and applicable deductions on the PSC-36. Saved to CTT_ActualTravelDetails for this PSC-36 only after it is started.
-            # Assumption: creditable minutes = end minus start, minus the deductions (never below 0). No time zone offsets are applied. Overlap is not checked here.
+            # Assumption: creditable minutes = end minus start, minus the deductions (never below 0), rounded down to 15-minute increments. Travel whose end is after the current time is credited 0. No time zone offsets are applied. Overlap is not checked here.
             - AtdHeaderText:
                 Control: ModernText
                 Properties:
@@ -388,6 +388,10 @@ Screens:
                     Set(AtdEndMin, If(Len(AtdEndText) = 5 && Mid(AtdEndText, 3, 1) = ":", IfError(If(Value(Left(AtdEndText, 2)) >= 0 && Value(Left(AtdEndText, 2)) < 24 && Value(Right(AtdEndText, 2)) >= 0 && Value(Right(AtdEndText, 2)) < 60, Value(Left(AtdEndText, 2)) * 60 + Value(Right(AtdEndText, 2)), -1), -1), -1));
                     Set(AtdDeductMin, Coalesce(AtdWorkingInput.Value, 0) + Coalesce(AtdCommutingInput.Value, 0) + Coalesce(AtdWaitingInput.Value, 0) + Coalesce(AtdOtherInput.Value, 0));
                     Set(AtdElapsedMin, If(IsBlank(AtdStartDateInput.SelectedDate) || IsBlank(AtdEndDateInput.SelectedDate) || AtdStartMin < 0 || AtdEndMin < 0, -1, DateDiff(AtdStartDateInput.SelectedDate, AtdEndDateInput.SelectedDate, TimeUnit.Days) * 1440 + AtdEndMin - AtdStartMin));
+                    // AB#590ca33f, ST-053 criterion 2 (UR-042, BR-014): travel that has not yet ended (end after now) is never credited in advance.
+                    Set(AtdFuture, If(IsBlank(AtdEndDateInput.SelectedDate) || AtdEndMin < 0, false, DateDiff(Date(2000, 1, 1), AtdEndDateInput.SelectedDate, TimeUnit.Days) * 1440 + AtdEndMin > DateDiff(Date(2000, 1, 1), Today(), TimeUnit.Days) * 1440 + Hour(Now()) * 60 + Minute(Now())));
+                    // AB#590ca33f, ST-053 criterion 1 (UR-042, BR-008): actual creditable minutes are credited from actual elapsed travel only, minus the deductions, rounded down to 15-minute increments. Zero when the travel has not happened yet (criterion 2).
+                    Set(AtdCredit, If(AtdElapsedMin <= 0 || AtdFuture, 0, Int(Max(0, AtdElapsedMin - AtdDeductMin) / 15) * 15));
                     If(
                         !(IsSignedIn && HasRoleEmployee && !IsBlank(Psc36Request) && Psc36Request.TravelerEmail = User().Email),
                         Notify("Only the Employee on an approved pre-travel request can enter actual travel.", NotificationType.Error),
@@ -397,7 +401,7 @@ Screens:
                         Notify("Complete all required fields. Times must be HH:MM, and the travel end must be after the travel start.", NotificationType.Error),
                         AtdDeductMin > AtdElapsedMin,
                         Notify("Deductions cannot be more than the total travel time.", NotificationType.Error),
-                        Patch(CTT_ActualTravelDetails, Defaults(CTT_ActualTravelDetails), {RequestId: Psc36Request.RequestNumber, PSC36Id: Psc36RecordId, StartDate: AtdStartDateInput.SelectedDate, EndDate: AtdEndDateInput.SelectedDate, StartTime: AtdStartText, EndTime: AtdEndText, WorkingMinutes: Coalesce(AtdWorkingInput.Value, 0), CommutingMinutes: Coalesce(AtdCommutingInput.Value, 0), WaitingMinutes: Coalesce(AtdWaitingInput.Value, 0), OtherMinutes: Coalesce(AtdOtherInput.Value, 0), CreditableMinutes: Max(0, AtdElapsedMin - AtdDeductMin)});
+                        Patch(CTT_ActualTravelDetails, Defaults(CTT_ActualTravelDetails), {RequestId: Psc36Request.RequestNumber, PSC36Id: Psc36RecordId, StartDate: AtdStartDateInput.SelectedDate, EndDate: AtdEndDateInput.SelectedDate, StartTime: AtdStartText, EndTime: AtdEndText, WorkingMinutes: Coalesce(AtdWorkingInput.Value, 0), CommutingMinutes: Coalesce(AtdCommutingInput.Value, 0), WaitingMinutes: Coalesce(AtdWaitingInput.Value, 0), OtherMinutes: Coalesce(AtdOtherInput.Value, 0), CreditableMinutes: AtdCredit});
                         If(IsEmpty(Errors(CTT_ActualTravelDetails)), Set(AtdShowErrors, false); Reset(AtdStartDateInput); Reset(AtdEndDateInput); Reset(AtdStartTimeInput); Reset(AtdEndTimeInput); Reset(AtdWorkingInput); Reset(AtdCommutingInput); Reset(AtdWaitingInput); Reset(AtdOtherInput); Notify("Actual travel activity saved.", NotificationType.Success), Notify("Not saved. Try again.", NotificationType.Error))
                     )
                   Text: |-
