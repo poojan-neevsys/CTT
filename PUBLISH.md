@@ -6,7 +6,8 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- Enter a valid travel interval with creditable time not divisible by 15, save, and confirm the recorded CreditableMinutes is a multiple of 15.
+- Enter deductions greater than the travel duration and select Save: an error is shown and no record is saved.
+- Try saving an overlapping record on the same request: the overlap error is shown and the record is not saved.
 
 ## Connect these SharePoint lists in Studio
 
