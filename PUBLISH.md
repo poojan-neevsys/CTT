@@ -2,6 +2,12 @@
 
 Written by nCode for this change. Every step names the Microsoft page it follows.
 
+## Verify in Studio
+
+Play the app in Power Apps Studio and check each of these:
+
+- Sign in as a non-Timekeeper and confirm the posting action is unavailable; verify an approved, unposted PSC-36 remains unchanged when an unauthorized change is attempted.
+
 ## Connect these SharePoint lists in Studio
 
 This change uses lists the app is not connected to. After importing the app, open Data > Add data > SharePoint, choose the site and add each one. Until then the formulas that use them show errors:
