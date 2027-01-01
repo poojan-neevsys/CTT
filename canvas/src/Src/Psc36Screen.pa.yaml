@@ -15,7 +15,8 @@ Screens:
       OnVisible: |-
         =Set(Psc36RecordId, "PSC36-" & Psc36Request.RequestNumber);
         Set(Psc36Saved, false);
-        Set(Psc36StartAttempted, false)
+        Set(Psc36StartAttempted, false);
+        Set(AtdShowErrors, false)
     Children:
       - Psc36Body:
           Control: GroupContainer@1.5.0
@@ -198,6 +199,209 @@ Screens:
                     )
                   Text: |-
                     ="Start PSC-36"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
+            # AB#590ca33f, ST-052 criterion 1 (UR-041): the employee enters actual travel activity dates, start and end times and applicable deductions on the PSC-36. Saved to CTT_ActualTravelDetails for this PSC-36 only after it is started.
+            # Assumption: creditable minutes = end minus start, minus the deductions (never below 0). No time zone offsets are applied. Overlap is not checked here.
+            - AtdHeaderText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Actual travel activity"
+                  Width: |-
+                    =Parent.Width
+            - AtdStartDateLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Travel start date (required)"
+                  Width: |-
+                    =Parent.Width
+            - AtdStartDateInput:
+                Control: ModernDatePicker
+                Properties:
+                  AccessibleLabel: |-
+                    ="Travel start date (required)"
+                  DisplayMode: |-
+                    =If(Psc36Saved, DisplayMode.Edit, DisplayMode.Disabled)
+                  Placeholder: |-
+                    ="Select the actual travel start date"
+                  ValidationState: |-
+                    =If(AtdShowErrors && IsBlank(AtdStartDateInput.SelectedDate), ValidationState.Error, ValidationState.None)
+                  Width: |-
+                    =320
+            - AtdEndDateLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Travel end date (required)"
+                  Width: |-
+                    =Parent.Width
+            - AtdEndDateInput:
+                Control: ModernDatePicker
+                Properties:
+                  AccessibleLabel: |-
+                    ="Travel end date (required)"
+                  DisplayMode: |-
+                    =If(Psc36Saved, DisplayMode.Edit, DisplayMode.Disabled)
+                  Placeholder: |-
+                    ="Select the actual travel end date"
+                  ValidationState: |-
+                    =If(AtdShowErrors && (IsBlank(AtdEndDateInput.SelectedDate) || (!IsBlank(AtdStartDateInput.SelectedDate) && AtdEndDateInput.SelectedDate < AtdStartDateInput.SelectedDate)), ValidationState.Error, ValidationState.None)
+                  Width: |-
+                    =320
+            - AtdStartTimeLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Start time (required, HH:MM)"
+                  Width: |-
+                    =Parent.Width
+            - AtdStartTimeInput:
+                Control: ModernTextInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Start time (required, HH:MM)"
+                  DisplayMode: |-
+                    =If(Psc36Saved, DisplayMode.Edit, DisplayMode.Disabled)
+                  MaxLength: |-
+                    =5
+                  Placeholder: |-
+                    ="For example: 08:30"
+                  Required: |-
+                    =true
+                  ValidationState: |-
+                    =If(AtdShowErrors && IsBlank(Trim(AtdStartTimeInput.Text)), ValidationState.Error, ValidationState.None)
+                  Width: |-
+                    =320
+            - AtdEndTimeLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="End time (required, HH:MM)"
+                  Width: |-
+                    =Parent.Width
+            - AtdEndTimeInput:
+                Control: ModernTextInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="End time (required, HH:MM)"
+                  DisplayMode: |-
+                    =If(Psc36Saved, DisplayMode.Edit, DisplayMode.Disabled)
+                  MaxLength: |-
+                    =5
+                  Placeholder: |-
+                    ="For example: 17:00"
+                  Required: |-
+                    =true
+                  ValidationState: |-
+                    =If(AtdShowErrors && IsBlank(Trim(AtdEndTimeInput.Text)), ValidationState.Error, ValidationState.None)
+                  Width: |-
+                    =320
+            - AtdWorkingLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Regular working time deduction in minutes (optional)"
+                  Width: |-
+                    =Parent.Width
+            - AtdWorkingInput:
+                Control: ModernNumberInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Regular working time deduction in minutes (optional)"
+                  DisplayMode: |-
+                    =If(Psc36Saved, DisplayMode.Edit, DisplayMode.Disabled)
+                  Min: |-
+                    =0
+                  Width: |-
+                    =320
+            - AtdCommutingLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Applicable commuting time deduction in minutes (optional)"
+                  Width: |-
+                    =Parent.Width
+            - AtdCommutingInput:
+                Control: ModernNumberInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Applicable commuting time deduction in minutes (optional)"
+                  DisplayMode: |-
+                    =If(Psc36Saved, DisplayMode.Edit, DisplayMode.Disabled)
+                  Min: |-
+                    =0
+                  Width: |-
+                    =320
+            - AtdWaitingLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Non-creditable waiting time deduction in minutes (optional)"
+                  Width: |-
+                    =Parent.Width
+            - AtdWaitingInput:
+                Control: ModernNumberInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Non-creditable waiting time deduction in minutes (optional)"
+                  DisplayMode: |-
+                    =If(Psc36Saved, DisplayMode.Edit, DisplayMode.Disabled)
+                  Min: |-
+                    =0
+                  Width: |-
+                    =320
+            - AtdOtherLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Other non-creditable time deduction in minutes (optional)"
+                  Width: |-
+                    =Parent.Width
+            - AtdOtherInput:
+                Control: ModernNumberInput
+                Properties:
+                  AccessibleLabel: |-
+                    ="Other non-creditable time deduction in minutes (optional)"
+                  DisplayMode: |-
+                    =If(Psc36Saved, DisplayMode.Edit, DisplayMode.Disabled)
+                  Min: |-
+                    =0
+                  Width: |-
+                    =320
+            # AB#590ca33f, ST-052 criterion 1: Save checks the signed-in Employee (traveler of the request), that the PSC-36 is started, the required dates and times, and that deductions do not exceed the travel time. Nothing is saved when a check fails.
+            - AtdSaveButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Add actual travel activity"
+                  Appearance: |-
+                    =ButtonAppearance.Primary
+                  DisplayMode: |-
+                    =If(Psc36Saved, DisplayMode.Edit, DisplayMode.Disabled)
+                  OnSelect: |-
+                    =Set(AtdShowErrors, true);
+                    Set(AtdStartText, Trim(AtdStartTimeInput.Text));
+                    Set(AtdEndText, Trim(AtdEndTimeInput.Text));
+                    Set(AtdStartMin, If(Len(AtdStartText) = 5 && Mid(AtdStartText, 3, 1) = ":", IfError(If(Value(Left(AtdStartText, 2)) >= 0 && Value(Left(AtdStartText, 2)) < 24 && Value(Right(AtdStartText, 2)) >= 0 && Value(Right(AtdStartText, 2)) < 60, Value(Left(AtdStartText, 2)) * 60 + Value(Right(AtdStartText, 2)), -1), -1), -1));
+                    Set(AtdEndMin, If(Len(AtdEndText) = 5 && Mid(AtdEndText, 3, 1) = ":", IfError(If(Value(Left(AtdEndText, 2)) >= 0 && Value(Left(AtdEndText, 2)) < 24 && Value(Right(AtdEndText, 2)) >= 0 && Value(Right(AtdEndText, 2)) < 60, Value(Left(AtdEndText, 2)) * 60 + Value(Right(AtdEndText, 2)), -1), -1), -1));
+                    Set(AtdDeductMin, Coalesce(AtdWorkingInput.Value, 0) + Coalesce(AtdCommutingInput.Value, 0) + Coalesce(AtdWaitingInput.Value, 0) + Coalesce(AtdOtherInput.Value, 0));
+                    Set(AtdElapsedMin, If(IsBlank(AtdStartDateInput.SelectedDate) || IsBlank(AtdEndDateInput.SelectedDate) || AtdStartMin < 0 || AtdEndMin < 0, -1, DateDiff(AtdStartDateInput.SelectedDate, AtdEndDateInput.SelectedDate, TimeUnit.Days) * 1440 + AtdEndMin - AtdStartMin));
+                    If(
+                        !(IsSignedIn && HasRoleEmployee && !IsBlank(Psc36Request) && Psc36Request.TravelerEmail = User().Email),
+                        Notify("Only the Employee on an approved pre-travel request can enter actual travel.", NotificationType.Error),
+                        !Psc36Saved,
+                        Notify("Start the PSC-36 before entering actual travel.", NotificationType.Error),
+                        IsBlank(AtdStartDateInput.SelectedDate) || IsBlank(AtdEndDateInput.SelectedDate) || AtdStartMin < 0 || AtdEndMin < 0 || AtdElapsedMin <= 0 || Min(Coalesce(AtdWorkingInput.Value, 0), Coalesce(AtdCommutingInput.Value, 0), Coalesce(AtdWaitingInput.Value, 0), Coalesce(AtdOtherInput.Value, 0)) < 0,
+                        Notify("Complete all required fields. Times must be HH:MM, and the travel end must be after the travel start.", NotificationType.Error),
+                        AtdDeductMin > AtdElapsedMin,
+                        Notify("Deductions cannot be more than the total travel time.", NotificationType.Error),
+                        Patch(CTT_ActualTravelDetails, Defaults(CTT_ActualTravelDetails), {RequestId: Psc36Request.RequestNumber, PSC36Id: Psc36RecordId, StartDate: AtdStartDateInput.SelectedDate, EndDate: AtdEndDateInput.SelectedDate, StartTime: AtdStartText, EndTime: AtdEndText, WorkingMinutes: Coalesce(AtdWorkingInput.Value, 0), CommutingMinutes: Coalesce(AtdCommutingInput.Value, 0), WaitingMinutes: Coalesce(AtdWaitingInput.Value, 0), OtherMinutes: Coalesce(AtdOtherInput.Value, 0), CreditableMinutes: Max(0, AtdElapsedMin - AtdDeductMin)});
+                        If(IsEmpty(Errors(CTT_ActualTravelDetails)), Set(AtdShowErrors, false); Reset(AtdStartDateInput); Reset(AtdEndDateInput); Reset(AtdStartTimeInput); Reset(AtdEndTimeInput); Reset(AtdWorkingInput); Reset(AtdCommutingInput); Reset(AtdWaitingInput); Reset(AtdOtherInput); Notify("Actual travel activity saved.", NotificationType.Success), Notify("Not saved. Try again.", NotificationType.Error))
+                    )
+                  Text: |-
+                    ="Add actual travel"
                   Width: |-
                     =Max(96, 40 + 9 * Len(Self.Text))
             - BackToMyRequestsFromPsc36Button:
