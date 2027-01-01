@@ -6,7 +6,8 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- Open the pre-travel request screen, scroll to the submission area, and confirm the eligibility heading and full requirements are visible before the Save request button.
+- Leave the eligibility checkbox unchecked, complete the other required fields, and select Save request; confirm submission is prevented and an error notification appears.
+- Select the eligibility checkbox, complete the other required fields, and select Save request; confirm the request is saved and a success notification appears.
 
 ## Connect these SharePoint lists in Studio
 
