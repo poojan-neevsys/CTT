@@ -412,6 +412,98 @@ Screens:
                     ="CTT eligibility acknowledgment (required)"
                   Label: |-
                     ="I acknowledge that the employee and proposed travel meet CTT eligibility requirements."
+            # AB#590ca33f, ST-026 criterion 1: an Employee uploads supporting travel documents and itineraries. Each file is saved as a row in CTT_SupportingDocuments
+            # with the request number (RequestId) and is listed below. Assumption: uploads are keyed on the request number shown on this screen, so they are saved before the request is saved.
+            - SupportingDocsLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Supporting travel documents and itineraries"
+                  Width: |-
+                    =Parent.Width
+            - SupportingDocTypeLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Document type"
+                  Width: |-
+                    =Parent.Width
+            - SupportingDocTypeDropdown:
+                Control: ModernDropdown
+                Properties:
+                  AccessibleLabel: |-
+                    ="Document type"
+                  ItemDisplayText: |-
+                    =ThisItem.Value
+                  Items: |-
+                    =Table({Value: "Supporting travel document"}, {Value: "Itinerary"})
+                  Required: |-
+                    =true
+                  Width: |-
+                    =320
+            - SupportingDocsInput:
+                Control: ModernAttachments
+                Properties:
+                  AccessibleLabel: |-
+                    ="Supporting travel documents and itineraries file picker"
+                  DisplayMode: |-
+                    =If(HasRoleEmployee && IsSignedIn, DisplayMode.Edit, DisplayMode.Disabled)
+                  Width: |-
+                    =320
+            # AB#590ca33f, ST-026 criterion 1: the selected files are saved to CTT_SupportingDocuments for this request (Employee role checked again here).
+            - SupportingDocUploadButton:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Upload selected documents"
+                  Appearance: |-
+                    =ButtonAppearance.Secondary
+                  DisplayMode: |-
+                    =If(HasRoleEmployee && IsSignedIn, DisplayMode.Edit, DisplayMode.Disabled)
+                  OnSelect: |-
+                    =If(
+                        !(HasRoleEmployee && IsSignedIn && !IsBlank(CurrentEmployee)),
+                        Notify("Only an Employee can upload supporting documents.", NotificationType.Error),
+                        If(
+                            IsBlank(SupportingDocTypeDropdown.Selected),
+                            Notify("Select the document type.", NotificationType.Error),
+                            If(
+                                IsEmpty(SupportingDocsInput.Attachments),
+                                Notify("Choose a file to upload.", NotificationType.Error),
+                                ForAll(
+                                    SupportingDocsInput.Attachments,
+                                    Patch(CTT_SupportingDocuments, Defaults(CTT_SupportingDocuments), {RequestId: PreTravelRequestNumber, FileName: ThisRecord.Name, DocumentType: SupportingDocTypeDropdown.Selected.Value, UploadedBy: User().Email, UploadedDate: Now(), FileContent: Base64(ThisRecord.Value)})
+                                );
+                                If(IsEmpty(Errors(CTT_SupportingDocuments)), Refresh(CTT_SupportingDocuments); Notify("Document uploaded.", NotificationType.Success), Notify("Not uploaded. Try again.", NotificationType.Error))
+                            )
+                        )
+                    )
+                  Text: |-
+                    ="Upload"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
+            - SupportingDocsGallery:
+                Control: Gallery
+                Variant: Vertical
+                Properties:
+                  AccessibleLabel: |-
+                    ="Uploaded supporting documents"
+                  AlignInContainer: |-
+                    =AlignInContainer.Stretch
+                  Height: |-
+                    =160
+                  Items: |-
+                    =Filter(CTT_SupportingDocuments, RequestId = PreTravelRequestNumber)
+                  TemplateSize: |-
+                    =48
+                Children:
+                  - SupportingDocNameText:
+                      Control: ModernText
+                      Properties:
+                        Text: |-
+                          =ThisItem.FileName & " (" & ThisItem.DocumentType & ")"
+                        Width: |-
+                          =Parent.TemplateWidth
             # AB#590ca33f, ST-025 criterion 1: Save draft stores the request with Status "Draft". Required fields are not checked, so an incomplete request can be saved.
             # Only the signed-in Employee's own request is saved (same traveler rule as the submit). The saved row is kept in DraftToResume, so the next save updates the same record.
             - PreTravelSaveDraftButton:

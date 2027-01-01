@@ -162,6 +162,17 @@
       ]
     },
     {
+      "name": "CTT_SupportingDocuments",
+      "columns": [
+        { "name": "RequestId", "type": "text" },
+        { "name": "FileName", "type": "text" },
+        { "name": "FileContent", "type": "note" },
+        { "name": "DocumentType", "type": "text" },
+        { "name": "UploadedBy", "type": "text" },
+        { "name": "UploadedDate", "type": "dateTime" }
+      ]
+    },
+    {
       "name": "CTT_Notifications",
       "columns": [
         { "name": "RequestId", "type": "text" },

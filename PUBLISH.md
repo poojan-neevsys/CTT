@@ -2,13 +2,6 @@
 
 Written by nCode for this change. Every step names the Microsoft page it follows.
 
-## Verify in Studio
-
-Play the app in Power Apps Studio and check each of these:
-
-- On the pre-travel form, leave required fields incomplete and select Save draft; verify a success notification appears and the saved row is marked Draft in My CTT requests.
-- Select Continue on an owned draft; verify the form opens with its saved values and can be edited.
-
 ## Connect these SharePoint lists in Studio
 
 This change uses lists the app is not connected to. After importing the app, open Data > Add data > SharePoint, choose the site and add each one. Until then the formulas that use them show errors:
@@ -22,6 +15,7 @@ This change uses lists the app is not connected to. After importing the app, ope
 - CTT_PSC36DailyHours
 - CTT_Approvals
 - CTT_Documents
+- CTT_SupportingDocuments
 - CTT_Notifications
 - CTT_AuditLog
 - CTT_StatusHistory
