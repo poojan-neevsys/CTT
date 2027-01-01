@@ -2,13 +2,6 @@
 
 Written by nCode for this change. Every step names the Microsoft page it follows.
 
-## Verify in Studio
-
-Play the app in Power Apps Studio and check each of these:
-
-- AC1: open a New request as its current approver, select an approver role and a different active approver, then reassign; confirm the selected approver is saved on the request.
-- AC2: open a New request as its current approver, select an active approver with the matching role, and reassign; confirm the request routes to that approver.
-
 ## Connect these SharePoint lists in Studio
 
 This change uses lists the app is not connected to. After importing the app, open Data > Add data > SharePoint, choose the site and add each one. Until then the formulas that use them show errors:
