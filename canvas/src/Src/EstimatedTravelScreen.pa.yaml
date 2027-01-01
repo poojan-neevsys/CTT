@@ -374,6 +374,9 @@ Screens:
             # AB#590ca33f, ST-032 criterion 1 (UR-020): creditable minutes are rounded down to a multiple of 15 minutes before they are recorded (and shown in the preview).
             # Assumption: the approved rounding rule is not given in the story; rounding down to the previous 15-minute increment is used.
             # AB#590ca33f, ST-028 criterion 1 and 2: Save adds a new record or saves changes to the record being edited. Missing required fields are flagged and nothing is saved.
+            # AB#590ca33f, ST-033 criterion 1: save is rejected when the entered non-creditable minutes exceed the total travel time (negative minutes are rejected with the required fields).
+            # AB#590ca33f, ST-033 criterion 2: save is rejected when the record overlaps or duplicates another travel record of the same request (the record being edited is excluded).
+            # Assumption: overlap is compared on the local clock times and dates as entered (time zone offsets are not applied to the overlap check).
             - EtSaveButton:
                 Control: ModernButton
                 Properties:
@@ -393,6 +396,10 @@ Screens:
                     Set(EtEndOff, If(Len(Trim(EtEndTimeZoneInput.Text)) = 0, 0, If(Len(Trim(EtEndTimeZoneInput.Text)) = 6 && (Left(Trim(EtEndTimeZoneInput.Text), 1) = "+" || Left(Trim(EtEndTimeZoneInput.Text), 1) = "-") && Mid(Trim(EtEndTimeZoneInput.Text), 4, 1) = ":", IfError(If(Value(Mid(Trim(EtEndTimeZoneInput.Text), 2, 2)) >= 0 && Value(Mid(Trim(EtEndTimeZoneInput.Text), 2, 2)) <= 14 && Value(Right(Trim(EtEndTimeZoneInput.Text), 2)) >= 0 && Value(Right(Trim(EtEndTimeZoneInput.Text), 2)) < 60, If(Left(Trim(EtEndTimeZoneInput.Text), 1) = "-", -1, 1) * (Value(Mid(Trim(EtEndTimeZoneInput.Text), 2, 2)) * 60 + Value(Right(Trim(EtEndTimeZoneInput.Text), 2))), -999999), -999999), -999999)));
                     Set(EtElapsedMin, If(EtStartMin < 0 || EtEndMin < 0 || EtDayDiff < 0 || EtStartOff = -999999 || EtEndOff = -999999, -1, EtDayDiff * 1440 + EtEndMin - EtStartMin - (EtEndOff - EtStartOff)));
                     Set(EtCredit, If(EtElapsedMin <= 0, Blank(), Int(Max(0, EtElapsedMin - Coalesce(EtWorkingInput.Value, 0) - Coalesce(EtCommutingInput.Value, 0) - Coalesce(EtWaitingInput.Value, 0) - Coalesce(EtOtherInput.Value, 0)) / 15) * 15));
+                    Set(EtDeductMin, Coalesce(EtWorkingInput.Value, 0) + Coalesce(EtCommutingInput.Value, 0) + Coalesce(EtWaitingInput.Value, 0) + Coalesce(EtOtherInput.Value, 0));
+                    Set(EtNewStartMin, If(IsBlank(EtDateInput.SelectedDate), 0, DateDiff(Date(2000, 1, 1), EtDateInput.SelectedDate, TimeUnit.Days)) * 1440 + EtStartMin);
+                    Set(EtNewEndMin, If(IsBlank(EtEndDateInput.SelectedDate), 0, DateDiff(Date(2000, 1, 1), EtEndDateInput.SelectedDate, TimeUnit.Days)) * 1440 + EtEndMin);
+                    Set(EtExcludeId, If(IsBlank(EtEditRecord), -1, EtEditRecord.ID));
                     If(
                         !EtCanEdit,
                         Notify("Travel records can be changed only on your own request before it is submitted.", NotificationType.Error),
@@ -400,7 +407,13 @@ Screens:
                             IsBlank(EtDateInput.SelectedDate) || IsBlank(EtEndDateInput.SelectedDate) || IsBlank(Trim(EtStartInput.Text)) || IsBlank(Trim(EtEndInput.Text)) || IsBlank(EtCredit) || IsBlank(Trim(EtDescriptionInput.Text)) || Min(Coalesce(EtWorkingInput.Value, 0), Coalesce(EtCommutingInput.Value, 0), Coalesce(EtWaitingInput.Value, 0), Coalesce(EtOtherInput.Value, 0)) < 0,
                             Set(EtShowErrors, true);
                             Notify("Complete all required fields. Times must be HH:MM, time zones must be blank or UTC offsets such as +05:30, and the travel end must be after the travel start.", NotificationType.Error),
-                            Patch(CTT_EstimatedTravelDetails, If(IsBlank(EtEditRecord), Defaults(CTT_EstimatedTravelDetails), EtEditRecord), {RequestId: EstimatedTravelRequest.RequestNumber, StartDate: EtDateInput.SelectedDate, EndDate: EtEndDateInput.SelectedDate, StartTime: Trim(EtStartInput.Text), EndTime: Trim(EtEndInput.Text), StartTimeZone: Trim(EtTimeZoneInput.Text), EndTimeZone: Trim(EtEndTimeZoneInput.Text), ActivityDescription: Trim(EtDescriptionInput.Text), WorkingMinutes: Coalesce(EtWorkingInput.Value, 0), CommutingMinutes: Coalesce(EtCommutingInput.Value, 0), WaitingMinutes: Coalesce(EtWaitingInput.Value, 0), OtherMinutes: Coalesce(EtOtherInput.Value, 0), CreditableMinutes: EtCredit, Justification: Trim(EtJustificationInput.Text)});
+                            If(
+                                EtDeductMin > EtElapsedMin,
+                                Notify("Non-creditable minutes cannot be more than the total travel time.", NotificationType.Error),
+                                If(
+                                    !IsEmpty(Filter(Filter(CTT_EstimatedTravelDetails, RequestId = EstimatedTravelRequest.RequestNumber && ID <> EtExcludeId && StartDate <= EtEndDateInput.SelectedDate && EndDate >= EtDateInput.SelectedDate), DateDiff(Date(2000, 1, 1), StartDate, TimeUnit.Days) * 1440 + Value(Left(StartTime, 2)) * 60 + Value(Right(StartTime, 2)) < EtNewEndMin && EtNewStartMin < DateDiff(Date(2000, 1, 1), EndDate, TimeUnit.Days) * 1440 + Value(Left(EndTime, 2)) * 60 + Value(Right(EndTime, 2)))),
+                                    Notify("This record overlaps or duplicates an existing travel record on this request. Change the dates or times.", NotificationType.Error),
+                                    Patch(CTT_EstimatedTravelDetails, If(IsBlank(EtEditRecord), Defaults(CTT_EstimatedTravelDetails), EtEditRecord), {RequestId: EstimatedTravelRequest.RequestNumber, StartDate: EtDateInput.SelectedDate, EndDate: EtEndDateInput.SelectedDate, StartTime: Trim(EtStartInput.Text), EndTime: Trim(EtEndInput.Text), StartTimeZone: Trim(EtTimeZoneInput.Text), EndTimeZone: Trim(EtEndTimeZoneInput.Text), ActivityDescription: Trim(EtDescriptionInput.Text), WorkingMinutes: Coalesce(EtWorkingInput.Value, 0), CommutingMinutes: Coalesce(EtCommutingInput.Value, 0), WaitingMinutes: Coalesce(EtWaitingInput.Value, 0), OtherMinutes: Coalesce(EtOtherInput.Value, 0), CreditableMinutes: EtCredit, Justification: Trim(EtJustificationInput.Text)});
                             If(
                                 IsEmpty(Errors(CTT_EstimatedTravelDetails)),
                                 Set(EtEditRecord, Blank());
@@ -417,6 +430,8 @@ Screens:
                                 Reset(EtJustificationInput);
                                 Notify("Travel record saved.", NotificationType.Success),
                                 Notify("Not saved. Try again.", NotificationType.Error)
+                            )
+                                )
                             )
                         )
                     )
