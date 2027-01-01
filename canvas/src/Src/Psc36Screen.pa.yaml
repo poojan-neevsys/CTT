@@ -17,7 +17,9 @@ Screens:
         Set(Psc36Saved, false);
         Set(Psc36StartAttempted, false);
         // AB#590ca33f, ST-054 criterion 1 (UR-043): load the actual creditable minutes already saved for this PSC-36, so the estimate and actual hours are shown together when the screen opens.
-        Set(Psc36ActualMinutes, Sum(Filter(CTT_ActualTravelDetails, PSC36Id = Psc36RecordId), CreditableMinutes));
+        // Sum is not delegable on SharePoint, so the total is accumulated row by row over the delegable Filter.
+        Set(Psc36ActualMinutes, 0);
+        ForAll(Filter(CTT_ActualTravelDetails, PSC36Id = Psc36RecordId), Set(Psc36ActualMinutes, Psc36ActualMinutes + CreditableMinutes));
         Set(AtdShowErrors, false)
     Children:
       - Psc36Body:
