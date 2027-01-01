@@ -12,6 +12,7 @@ EditorState:
     - Screen1
     - TravelAuthorizationScreen
     - MyRequestsScreen
+    - Psc36Screen
     - InitiateRequestScreen
     - PreTravelRequestScreen
     - EstimatedTravelScreen
