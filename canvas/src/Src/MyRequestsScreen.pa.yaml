@@ -58,7 +58,7 @@ Screens:
                         Text: |-
                           =ThisItem.RequestNumber & " - " & ThisItem.Destination & If(ThisItem.Status = "Draft", " (Draft)", "")
                         Width: |-
-                          =Parent.TemplateWidth - 240
+                          =Parent.TemplateWidth - 344
                   # AB#590ca33f, ST-009 criterion 2: opening another person's request is denied unless the user has additional access.
                   - OpenMyRequestButton:
                       Control: ModernButton
@@ -102,6 +102,33 @@ Screens:
                           =Max(96, 40 + 9 * Len(Self.Text))
                         X: |-
                           =Parent.TemplateWidth - Self.Width - 104 - 8
+                  # AB#590ca33f, ST-036 criterion 1 and 2 (UR-025): a Travel Planner's request waits in "Pending Employee Certification". Only the signed-in Employee who is the traveler can certify it.
+                  # Certifying routes the request: its Status becomes "New" and the certification date is recorded. No other path in the app moves the request out of that status, so it is not routed without certification.
+                  # Assumption: "New" is the status the app already uses for a request that is routed for approval.
+                  - CertifyRequestButton:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Certify request " & ThisItem.RequestNumber
+                        Appearance: |-
+                          =ButtonAppearance.Primary
+                        DisplayMode: |-
+                          =If(HasRoleEmployee && IsSignedIn && ThisItem.TravelerEmail = User().Email, DisplayMode.Edit, DisplayMode.Disabled)
+                        OnSelect: |-
+                          =If(
+                              !(HasRoleEmployee && IsSignedIn && ThisItem.TravelerEmail = User().Email),
+                              Notify("Only the Employee who is the traveler can certify this request.", NotificationType.Error),
+                              Patch(CTT_Requests, ThisItem, {Status: "New", EmployeeCertifiedDate: Now(), ModifiedBy: User().Email, ModifiedDate: Now()});
+                              If(IsEmpty(Errors(CTT_Requests)), Notify("Request certified and routed for approval.", NotificationType.Success), Notify("Not certified. Try again.", NotificationType.Error))
+                          )
+                        Text: |-
+                          ="Certify"
+                        Visible: |-
+                          =ThisItem.Status = "Pending Employee Certification" && ThisItem.TravelerEmail = User().Email
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))
+                        X: |-
+                          =Parent.TemplateWidth - Self.Width - 232
             - SelectedRequestText:
                 Control: ModernText
                 Properties:
