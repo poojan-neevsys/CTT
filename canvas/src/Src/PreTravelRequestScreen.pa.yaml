@@ -347,6 +347,28 @@ Screens:
                     =true
                   Width: |-
                     =320
+            # AB#590ca33f, ST-023 criterion 1: the CTT eligibility requirements are shown above the Save button, so they are read before submission is allowed.
+            # Assumption: the story does not list the requirements, so the text states the rules this form already enforces on save.
+            - PreTravelEligibilityHeaderText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="CTT eligibility requirements"
+                  Text: |-
+                    ="CTT eligibility requirements"
+                  Width: |-
+                    =Parent.Width
+            - PreTravelEligibilityText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="CTT eligibility requirements text"
+                  AutoHeight: |-
+                    =true
+                  Text: |-
+                    ="Before you submit, the request must meet these requirements:" & Char(10) & "- You must be signed in as an Employee." & Char(10) & "- Traveler's Name must be you, the signed-in employee." & Char(10) & "- Destination, Tour of Duty, Trip Start Date, Trip End Date, Depart From, Return To, Supervisor and Travel Authorizing Official are required." & Char(10) & "- Trip End Date cannot be before Trip Start Date." & Char(10) & "- Travel Authorization # and Date Posted to ITAS are optional."
+                  Width: |-
+                    =Parent.Width
             # AB#590ca33f, ST-021 criteria 2, 3 and 5: the save checks the employee role and the required fields, refuses an end date before the start date,
             # fills the employee information from the selected Employees row, and saves the request. The role is checked again here, not only by the hidden button.
             - PreTravelSaveButton:
