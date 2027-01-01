@@ -42,7 +42,8 @@
         { "name": "CreatedBy", "type": "text" },
         { "name": "CreatedDate", "type": "dateTime" },
         { "name": "ModifiedBy", "type": "text" },
-        { "name": "ModifiedDate", "type": "dateTime" }
+        { "name": "ModifiedDate", "type": "dateTime" },
+        { "name": "CycleNumber", "type": "number" }
       ]
     },
     {
@@ -170,7 +171,8 @@
         { "name": "NotificationType", "type": "text" },
         { "name": "ProcessingStatus", "type": "text" },
         { "name": "ProcessedDate", "type": "dateTime" },
-        { "name": "Details", "type": "note" }
+        { "name": "Details", "type": "note" },
+        { "name": "CycleNumber", "type": "number" }
       ]
     },
     {

@@ -150,18 +150,18 @@ Screens:
                                   ThisItem.Status <> "New" || IsBlank(ThisItem.TaoEmail),
                                   Notify("Only a request awaiting supervisor approval, with a Travel Authorizing Official, can be routed.", NotificationType.Error),
                                   // AB#590ca33f, ST-041 criterion 1: if the routing notice already exists, the request is already routed.
-                                  !IsEmpty(Filter(CTT_Notifications, RequestId = ThisItem.RequestNumber, NotificationType = "ApprovalRequired", Recipient = ThisItem.TaoEmail)),
+                                  !IsEmpty(Filter(CTT_Notifications, RequestId = ThisItem.RequestNumber, NotificationType = "ApprovalRequired", Recipient = ThisItem.TaoEmail, Coalesce(CycleNumber, 1) = Coalesce(ThisItem.CycleNumber, 1))),
                                   Notify("This request is already routed to the Travel Authorizing Official.", NotificationType.Error),
                                   // AB#590ca33f, ST-041 criterion 1: record the approval only once. If an earlier attempt recorded it but failed to create the routing notice, this click retries the routing only.
-                                  IsEmpty(Filter(CTT_Approvals, RequestId = ThisItem.RequestNumber, ApproverEmail = User().Email, Decision = "Approved")),
-                                  Patch(CTT_Approvals, Defaults(CTT_Approvals), {RequestId: ThisItem.RequestNumber, ApproverName: User().FullName, ApproverEmail: User().Email, ApproverRole: "Leave Approving Official (Supervisor)", Decision: "Approved", DecisionDate: Now()});
+                                  IsEmpty(Filter(CTT_Approvals, RequestId = ThisItem.RequestNumber, ApproverEmail = User().Email, Decision = "Approved", Coalesce(CycleNumber, 1) = Coalesce(ThisItem.CycleNumber, 1))),
+                                  Patch(CTT_Approvals, Defaults(CTT_Approvals), {RequestId: ThisItem.RequestNumber, ApproverName: User().FullName, ApproverEmail: User().Email, ApproverRole: "Leave Approving Official (Supervisor)", CycleNumber: Coalesce(ThisItem.CycleNumber, 1), Decision: "Approved", DecisionDate: Now()});
                                   If(
                                       IsEmpty(Errors(CTT_Approvals)),
-                                      Patch(CTT_Notifications, Defaults(CTT_Notifications), {RequestId: ThisItem.RequestNumber, Recipient: ThisItem.TaoEmail, NotificationType: "ApprovalRequired", ProcessingStatus: "Pending"});
+                                      Patch(CTT_Notifications, Defaults(CTT_Notifications), {RequestId: ThisItem.RequestNumber, Recipient: ThisItem.TaoEmail, NotificationType: "ApprovalRequired", ProcessingStatus: "Pending", CycleNumber: Coalesce(ThisItem.CycleNumber, 1)});
                                       If(IsEmpty(Errors(CTT_Notifications)), Notify("Approved and routed to the Travel Authorizing Official.", NotificationType.Success), Notify("Not routed. Try again.", NotificationType.Error)),
                                       Notify("Not saved. Try again.", NotificationType.Error)
                                   ),
-                                  Patch(CTT_Notifications, Defaults(CTT_Notifications), {RequestId: ThisItem.RequestNumber, Recipient: ThisItem.TaoEmail, NotificationType: "ApprovalRequired", ProcessingStatus: "Pending"});
+                                  Patch(CTT_Notifications, Defaults(CTT_Notifications), {RequestId: ThisItem.RequestNumber, Recipient: ThisItem.TaoEmail, NotificationType: "ApprovalRequired", ProcessingStatus: "Pending", CycleNumber: Coalesce(ThisItem.CycleNumber, 1)});
                                   If(IsEmpty(Errors(CTT_Notifications)), Notify("Approved and routed to the Travel Authorizing Official.", NotificationType.Success), Notify("Not routed. Try again.", NotificationType.Error))
                               )
                           )
@@ -282,11 +282,11 @@ Screens:
                   OnSelect: |-
                     =Set(DecisionRequest, LookUp(CTT_Requests, RequestNumber = SelectedRequestNumber));
                     If(
-                        IsBlank(DecisionRequest) || !(IsSignedIn && HasRoleLeaveApprovingOfficial && DecisionRequest.SupervisorEmail = User().Email) || DecisionRequest.Status <> "New" || !IsEmpty(Filter(CTT_Approvals, RequestId = DecisionRequest.RequestNumber, ApproverEmail = User().Email, Decision = "Approved")),
+                        IsBlank(DecisionRequest) || !(IsSignedIn && HasRoleLeaveApprovingOfficial && DecisionRequest.SupervisorEmail = User().Email) || DecisionRequest.Status <> "New" || !IsEmpty(Filter(CTT_Approvals, RequestId = DecisionRequest.RequestNumber, ApproverEmail = User().Email, Decision = "Approved", Coalesce(CycleNumber, 1) = Coalesce(DecisionRequest.CycleNumber, 1))),
                         Notify("Only the Leave Approving Official can reject a request that awaits their decision.", NotificationType.Error),
                         IsBlank(Trim(DecisionReasonInput.Text)),
                         Notify("Enter the reason for rejection.", NotificationType.Error),
-                        Patch(CTT_Approvals, Defaults(CTT_Approvals), {RequestId: DecisionRequest.RequestNumber, ApproverName: User().FullName, ApproverEmail: User().Email, ApproverRole: "Leave Approving Official (Supervisor)", Decision: "Rejected", DecisionDate: Now(), Comments: Trim(DecisionReasonInput.Text)});
+                        Patch(CTT_Approvals, Defaults(CTT_Approvals), {RequestId: DecisionRequest.RequestNumber, ApproverName: User().FullName, ApproverEmail: User().Email, ApproverRole: "Leave Approving Official (Supervisor)", CycleNumber: Coalesce(DecisionRequest.CycleNumber, 1), Decision: "Rejected", DecisionDate: Now(), Comments: Trim(DecisionReasonInput.Text)});
                         If(
                             IsEmpty(Errors(CTT_Approvals)),
                             Patch(CTT_Notifications, Defaults(CTT_Notifications), {RequestId: DecisionRequest.RequestNumber, Recipient: DecisionRequest.TravelerEmail, NotificationType: "Rejected", ProcessingStatus: "Pending", Details: Trim(DecisionReasonInput.Text)});
@@ -304,6 +304,7 @@ Screens:
                     ="Reject"
                   Width: |-
                     =Max(96, 40 + 9 * Len(Self.Text))
+            # AB#590ca33f, ST-044 criterion 2: approval records and routing notices carry the CycleNumber of the request, so each resubmitted cycle is kept apart from earlier cycles. Earlier records are never removed, and the approve, reject and return checks look only at the current cycle.
             # AB#590ca33f, ST-042 criterion 3 (UR-031, UAT-007): return sends the request back to the requestor for updates and notifies the requestor. The requestor continues it from My requests.
             - ReturnRequestButton:
                 Control: ModernButton
@@ -317,13 +318,13 @@ Screens:
                   OnSelect: |-
                     =Set(DecisionRequest, LookUp(CTT_Requests, RequestNumber = SelectedRequestNumber));
                     If(
-                        IsBlank(DecisionRequest) || !(IsSignedIn && HasRoleLeaveApprovingOfficial && DecisionRequest.SupervisorEmail = User().Email) || DecisionRequest.Status <> "New" || !IsEmpty(Filter(CTT_Approvals, RequestId = DecisionRequest.RequestNumber, ApproverEmail = User().Email, Decision = "Approved")),
+                        IsBlank(DecisionRequest) || !(IsSignedIn && HasRoleLeaveApprovingOfficial && DecisionRequest.SupervisorEmail = User().Email) || DecisionRequest.Status <> "New" || !IsEmpty(Filter(CTT_Approvals, RequestId = DecisionRequest.RequestNumber, ApproverEmail = User().Email, Decision = "Approved", Coalesce(CycleNumber, 1) = Coalesce(DecisionRequest.CycleNumber, 1))),
                         Notify("Only the Leave Approving Official can return a request that awaits their decision.", NotificationType.Error),
                         // AB#590ca33f, ST-043 criterion 1: an empty comment does not complete the return.
                         IsBlank(Trim(DecisionReasonInput.Text)),
                         Notify("Enter the comment for the return.", NotificationType.Error),
                         // AB#590ca33f, ST-043 criterion 2: with a comment, the return is completed and the comment is saved.
-                        Patch(CTT_Approvals, Defaults(CTT_Approvals), {RequestId: DecisionRequest.RequestNumber, ApproverName: User().FullName, ApproverEmail: User().Email, ApproverRole: "Leave Approving Official (Supervisor)", Decision: "Returned", DecisionDate: Now(), Comments: Trim(DecisionReasonInput.Text)});
+                        Patch(CTT_Approvals, Defaults(CTT_Approvals), {RequestId: DecisionRequest.RequestNumber, ApproverName: User().FullName, ApproverEmail: User().Email, ApproverRole: "Leave Approving Official (Supervisor)", CycleNumber: Coalesce(DecisionRequest.CycleNumber, 1), Decision: "Returned", DecisionDate: Now(), Comments: Trim(DecisionReasonInput.Text)});
                         If(
                             IsEmpty(Errors(CTT_Approvals)),
                             Patch(CTT_Notifications, Defaults(CTT_Notifications), {RequestId: DecisionRequest.RequestNumber, Recipient: DecisionRequest.TravelerEmail, NotificationType: "Returned", ProcessingStatus: "Pending", Details: Trim(DecisionReasonInput.Text)});
