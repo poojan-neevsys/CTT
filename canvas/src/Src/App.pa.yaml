@@ -29,6 +29,8 @@ App:
       HasRoleTechnicalAdministrator = !IsEmpty(Filter(EmployeeDirectory, Email = User().Email, RoleName = "Technical Administrator", IsActive = true));
       // AB#590ca33f, ST-008 criterion 1 (assumption: the story does not name the roles): Travel Authorization is open to the travel roles only.
       CanOpenTravelAuthorization = HasRoleEmployee || HasRoleTravelPlanner || HasRoleTravelAuthorizingOfficial;
+      // AB#590ca33f, ST-049 criteria 1 and 2 (UR-038, BR-013, UAT-017) (assumption: the story does not name the correction role): an approved request (Status "Approved") is changed only through the correction process, run by its own Travel Authorizing Official.
+      CanCorrectApprovedRequests = IsSignedIn && HasRoleTravelAuthorizingOfficial;
       // AB#590ca33f, ST-006 criteria 1 and 2: access is granted only when an organizational account is signed in (Microsoft 365 / Entra ID).
       IsSignedIn = !IsBlank(User().Email);
       // AB#590ca33f, ST-007 criterion 1: the signed-in user's row in the Employees list, used to show profile information on the home screen. Blank when the account is not listed.
