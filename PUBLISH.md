@@ -6,9 +6,8 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- Click Approve on a request awaiting your decision and confirm the approval is recorded and the next approver is routed the request.
-- Click Reject with a reason on a request with an active Travel Planner authorization and confirm the employee and planner are notified and the request closes.
-- Click Return for correction on a request awaiting your decision, then confirm the requestor is notified and can continue the returned request.
+- Leave the comment blank and click Reject, then Return for correction: each should show an error and leave the action incomplete.
+- Enter a comment and click Reject, then test Return for correction on a separate eligible request: each should complete, with the comment saved in the approval record.
 
 ## Connect these SharePoint lists in Studio
 
