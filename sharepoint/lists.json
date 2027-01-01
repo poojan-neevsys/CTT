@@ -32,6 +32,7 @@
         { "name": "ReturnTo", "type": "text" },
         { "name": "TimekeeperName", "type": "text" },
         { "name": "TimekeeperEmail", "type": "text" },
+        { "name": "DatePostedToItas", "type": "dateTime" },
         { "name": "SupervisorEmail", "type": "text" },
         { "name": "TaoEmail", "type": "text" },
         { "name": "EstimatedMinutes", "type": "number" },
