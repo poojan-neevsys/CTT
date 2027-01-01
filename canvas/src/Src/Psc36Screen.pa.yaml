@@ -16,6 +16,8 @@ Screens:
         =Set(Psc36RecordId, "PSC36-" & Psc36Request.RequestNumber);
         Set(Psc36Saved, false);
         Set(Psc36StartAttempted, false);
+        // AB#590ca33f, ST-054 criterion 1 (UR-043): load the actual creditable minutes already saved for this PSC-36, so the estimate and actual hours are shown together when the screen opens.
+        Set(Psc36ActualMinutes, Sum(Filter(CTT_ActualTravelDetails, PSC36Id = Psc36RecordId), CreditableMinutes));
         Set(AtdShowErrors, false)
     Children:
       - Psc36Body:
@@ -402,12 +404,30 @@ Screens:
                         AtdDeductMin > AtdElapsedMin,
                         Notify("Deductions cannot be more than the total travel time.", NotificationType.Error),
                         Patch(CTT_ActualTravelDetails, Defaults(CTT_ActualTravelDetails), {RequestId: Psc36Request.RequestNumber, PSC36Id: Psc36RecordId, StartDate: AtdStartDateInput.SelectedDate, EndDate: AtdEndDateInput.SelectedDate, StartTime: AtdStartText, EndTime: AtdEndText, WorkingMinutes: Coalesce(AtdWorkingInput.Value, 0), CommutingMinutes: Coalesce(AtdCommutingInput.Value, 0), WaitingMinutes: Coalesce(AtdWaitingInput.Value, 0), OtherMinutes: Coalesce(AtdOtherInput.Value, 0), CreditableMinutes: AtdCredit});
-                        If(IsEmpty(Errors(CTT_ActualTravelDetails)), Set(AtdShowErrors, false); Reset(AtdStartDateInput); Reset(AtdEndDateInput); Reset(AtdStartTimeInput); Reset(AtdEndTimeInput); Reset(AtdWorkingInput); Reset(AtdCommutingInput); Reset(AtdWaitingInput); Reset(AtdOtherInput); Notify("Actual travel activity saved.", NotificationType.Success), Notify("Not saved. Try again.", NotificationType.Error))
+                        If(IsEmpty(Errors(CTT_ActualTravelDetails)), Set(AtdShowErrors, false); Set(Psc36ActualMinutes, Psc36ActualMinutes + AtdCredit); Reset(AtdStartDateInput); Reset(AtdEndDateInput); Reset(AtdStartTimeInput); Reset(AtdEndTimeInput); Reset(AtdWorkingInput); Reset(AtdCommutingInput); Reset(AtdWaitingInput); Reset(AtdOtherInput); Notify("Actual travel activity saved.", NotificationType.Success), Notify("Not saved. Try again.", NotificationType.Error))
                     )
                   Text: |-
                     ="Add actual travel"
                   Width: |-
                     =Max(96, 40 + 9 * Len(Self.Text))
+            # AB#590ca33f, ST-054 criterion 1 (UR-043): estimated and actual creditable hours are displayed together on the PSC-36.
+            # Assumption: actual creditable hours are the creditable minutes (ST-053) saved for this PSC-36 (loaded on open and updated on each save), shown in hours with 2 decimals.
+            - EstimateVsActualLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Estimated versus actual creditable hours"
+                  Width: |-
+                    =Parent.Width
+            - EstimateVsActualText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="Estimated versus actual creditable hours"
+                  Text: |-
+                    ="Estimated: " & If(IsBlank(Psc36Request.EstimatedMinutes), "Not available", Text(Psc36Request.EstimatedMinutes / 60, "0.00") & " hours") & " | Actual: " & Text(Psc36ActualMinutes / 60, "0.00") & " hours"
+                  Width: |-
+                    =Parent.Width
             - BackToMyRequestsFromPsc36Button:
                 Control: ModernButton
                 Properties:
