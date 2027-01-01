@@ -477,6 +477,17 @@ Screens:
                     ="Travel records for this request"
                   Width: |-
                     =Parent.Width
+            # AB#590ca33f, ST-035 criterion 1 (UR-023): the total of the creditable minutes of all travel records on this request is shown before submission.
+            # Assumption: the total sums every record of this request from the data source (not only the rows the gallery has loaded), so it is the sum of every entered activity.
+            - EtTotalCreditableText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="Total creditable hours for this request (read-only)"
+                  Text: |-
+                    ="Total creditable hours for this request: " & Text(Round(Sum(Filter(CTT_EstimatedTravelDetails, RequestId = EstimatedTravelRequest.RequestNumber), CreditableMinutes) / 60, 2), "0.00") & " hours"
+                  Width: |-
+                    =Parent.Width
             - EtRecordsGallery:
                 Control: Gallery
                 Variant: Vertical
