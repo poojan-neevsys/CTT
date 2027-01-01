@@ -14,4 +14,5 @@ EditorState:
     - MyRequestsScreen
     - InitiateRequestScreen
     - PreTravelRequestScreen
+    - EstimatedTravelScreen
     - ManageUsersScreen
