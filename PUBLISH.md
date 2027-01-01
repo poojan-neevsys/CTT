@@ -6,8 +6,7 @@ Written by nCode for this change. Every step names the Microsoft page it follows
 
 Play the app in Power Apps Studio and check each of these:
 
-- Click Correct as a user who is not the request's active Travel Authorizing Official; the action should be denied and the request should remain unchanged.
-- As the request's active Travel Authorizing Official, provide a reason and click Correct; confirm the request returns to the requestor, who can continue it and submit the correction.
+- On Psc36Screen, click Start PSC-36 with no Pay Period Ending date and confirm the field error appears; with a valid date and request CTTE, confirm the displayed CTTE is numeric.
 
 ## Connect these SharePoint lists in Studio
 

@@ -1,0 +1,159 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+#
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+#
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  Psc36Screen:
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+      LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
+      # AB#590ca33f, ST-050 criterion 1: the PSC-36 Record ID is set by the system when the PSC-36 is started from the approved request (Psc36Request, chosen on My requests).
+      OnVisible: |-
+        =Set(Psc36RecordId, "PSC36-" & Psc36Request.RequestNumber);
+        Set(Psc36Saved, false);
+        Set(Psc36StartAttempted, false)
+    Children:
+      - Psc36Body:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(245, 245, 245, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =12
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            Width: =Parent.Width
+          Children:
+            - Psc36HeaderText:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="PSC-36 from approved request"
+                  Width: |-
+                    =Parent.Width
+            # AB#590ca33f, ST-050 criterion 1: the Record ID is read-only and set by the system.
+            - Psc36RecordIdLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="PSC-36 Record ID"
+                  Width: |-
+                    =Parent.Width
+            - Psc36RecordIdText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="PSC-36 Record ID " & Psc36RecordId
+                  Text: |-
+                    =Psc36RecordId
+                  Width: |-
+                    =Parent.Width
+            # AB#590ca33f, ST-050 criterion 1: the associated CTT Request ID is read-only; it comes from the approved request.
+            - Psc36RequestIdLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="CTT Request ID (read-only)"
+                  Width: |-
+                    =Parent.Width
+            - Psc36RequestIdText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="CTT Request ID " & Psc36Request.RequestNumber
+                  Text: |-
+                    =Psc36Request.RequestNumber
+                  Width: |-
+                    =Parent.Width
+            # AB#590ca33f, ST-050 criterion 2: Pay Period Ending is a required date picker.
+            - PayPeriodEndLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Pay Period Ending (required)"
+                  Width: |-
+                    =Parent.Width
+            - PayPeriodEndPicker:
+                Control: ModernDatePicker
+                Properties:
+                  AccessibleLabel: |-
+                    ="Pay Period Ending (required)"
+                  Placeholder: |-
+                    ="Select the pay period end date"
+                  Width: |-
+                    =320
+            # AB#590ca33f, ST-050 criterion 2: the required date is checked on Start; the error is shown next to the field and announced.
+            - PayPeriodEndError:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="Pay Period Ending error"
+                  Text: |-
+                    ="Enter the Pay Period Ending date."
+                  Visible: |-
+                    =Psc36StartAttempted && IsBlank(PayPeriodEndPicker.SelectedDate)
+                  Width: |-
+                    =Parent.Width
+            # AB#590ca33f, ST-050 criterion 2: CTTE is a required calculated number (from the approved request's estimated minutes).
+            - CtteLabel:
+                Control: ModernText
+                Properties:
+                  Text: |-
+                    ="Compensatory Time for Travel Earned (CTTE), minutes (required, calculated)"
+                  Width: |-
+                    =Parent.Width
+            - CtteText:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: |-
+                    ="Compensatory Time for Travel Earned (CTTE), minutes"
+                  Text: |-
+                    =If(IsBlank(Psc36Request.EstimatedMinutes), "Not available", Text(Psc36Request.EstimatedMinutes))
+                  Width: |-
+                    =Parent.Width
+            # AB#590ca33f, ST-050 criteria 1 and 2: the PSC-36 is started only by the Employee who is the traveler of an approved request. Required values are checked before saving.
+            - StartPsc36Button:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Start PSC-36"
+                  Appearance: |-
+                    =ButtonAppearance.Primary
+                  DisplayMode: |-
+                    =If(Psc36Saved, DisplayMode.Disabled, DisplayMode.Edit)
+                  OnSelect: |-
+                    =Set(Psc36StartAttempted, true);
+                    If(
+                        !(IsSignedIn && HasRoleEmployee && !IsBlank(Psc36Request) && Psc36Request.TravelerEmail = User().Email && Psc36Request.Status = "Approved"),
+                        Notify("Only the Employee on an approved pre-travel request can start its PSC-36.", NotificationType.Error),
+                        IsBlank(PayPeriodEndPicker.SelectedDate),
+                        Notify("Enter the Pay Period Ending date.", NotificationType.Error),
+                        IsBlank(Psc36Request.EstimatedMinutes),
+                        Notify("CTTE cannot be calculated for this request.", NotificationType.Error),
+                        Patch(CTT_PSC36, Defaults(CTT_PSC36), {PSC36Number: Psc36RecordId, RequestId: Psc36Request.RequestNumber, EmployeeName: Psc36Request.TravelerName, EmployeeEmail: Psc36Request.TravelerEmail, PayPeriodEnd: PayPeriodEndPicker.SelectedDate, TotalMinutes: Psc36Request.EstimatedMinutes, Status: "Draft"});
+                        If(IsEmpty(Errors(CTT_PSC36)), Set(Psc36Saved, true); Notify("PSC-36 started.", NotificationType.Success), Notify("Not saved. Try again.", NotificationType.Error))
+                    )
+                  Text: |-
+                    ="Start PSC-36"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))
+            - BackToMyRequestsFromPsc36Button:
+                Control: ModernButton
+                Properties:
+                  AccessibleLabel: |-
+                    ="Back to My requests"
+                  OnSelect: |-
+                    =Navigate(MyRequestsScreen, ScreenTransition.None)
+                  Text: |-
+                    ="Back"
+                  Width: |-
+                    =Max(96, 40 + 9 * Len(Self.Text))

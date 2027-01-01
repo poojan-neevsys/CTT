@@ -132,6 +132,27 @@ Screens:
                           =Max(96, 40 + 9 * Len(Self.Text))
                         X: |-
                           =Parent.TemplateWidth - Self.Width - 232
+                  # AB#590ca33f, ST-050 criterion 1: the traveler starts a PSC-36 from their approved pre-travel request. The chosen request is kept in Psc36Request for Psc36Screen.
+                  - StartPsc36FromRequestButton:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: |-
+                          ="Start PSC-36 for request " & ThisItem.RequestNumber
+                        Appearance: |-
+                          =ButtonAppearance.Secondary
+                        DisplayMode: |-
+                          =If(IsSignedIn && HasRoleEmployee && ThisItem.TravelerEmail = User().Email, DisplayMode.Edit, DisplayMode.Disabled)
+                        OnSelect: |-
+                          =Set(Psc36Request, ThisItem);
+                          Navigate(Psc36Screen, ScreenTransition.None)
+                        Text: |-
+                          ="Start PSC-36"
+                        Visible: |-
+                          =ThisItem.Status = "Approved" && HasRoleEmployee && ThisItem.TravelerEmail = User().Email
+                        Width: |-
+                          =Max(96, 40 + 9 * Len(Self.Text))
+                        X: |-
+                          =Parent.TemplateWidth - Self.Width - 792
                   # AB#590ca33f, ST-041 criterion 1 and criterion 2 (UR-030, UAT-006): after the supervisor approves, the request is routed to the Travel Authorizing Official (TaoEmail) and that person is notified that approval is required.
                   # Assumptions: a request awaiting supervisor approval has Status "New"; the approval is recorded in CTT_Approvals; the routing notice is a CTT_Notifications row with ProcessingStatus "Pending" that the notification flow sends; the request itself keeps Status "New".
                   - ApproveRequestButton:
